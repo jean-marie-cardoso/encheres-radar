@@ -77,3 +77,26 @@ def test_occitanes_reads_session_date_not_excerpt_or_lots(monkeypatch):
     assert row.external_id == "123"
     assert row.source_url == "https://www.encheres-occitanes.fr/ventes/seance/"
     assert row.image_url == "" and row.summary == "" and row.lots_count is None
+
+
+@pytest.mark.parametrize("message", [
+    "Pas de vente à venir pour l'instant.", "Pas de vente à venir pour l’instant.",
+])
+def test_occitanes_accepts_explicit_empty_calendar(monkeypatch, message):
+    source = SOURCES["occitanes-public-calendar"]
+    CalendarHttp.responses = {source["url"]: f"<main><h1>Ventes à venir</h1><p>{message}</p></main>"}
+    monkeypatch.setattr(connectors, "RespectfulHttpClient", CalendarHttp)
+    assert connectors.run_connector(source) == []
+
+
+@pytest.mark.parametrize("html", [
+    "<main>Maintenance</main>",
+    '<div class="elementor type-ventes post-123"><h2>Vente sans date</h2></div>',
+    '<div class="elementor type-ventes post-123"><h2>Vente sans date</h2></div><p>Pas de vente à venir pour l’instant.</p>',
+])
+def test_occitanes_broken_page_still_fails(monkeypatch, html):
+    source = SOURCES["occitanes-public-calendar"]
+    CalendarHttp.responses = {source["url"]: html}
+    monkeypatch.setattr(connectors, "RespectfulHttpClient", CalendarHttp)
+    with pytest.raises(ValueError, match="structure à vérifier"):
+        connectors.run_connector(source)

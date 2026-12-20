@@ -3,7 +3,7 @@ from datetime import datetime
 
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import app, STYLESHEET_VERSION
 
 
 def form_token(client: TestClient, path: str) -> str:
@@ -116,7 +116,7 @@ def test_home_uses_light_radar_hero_without_old_diagonal_pattern():
     with TestClient(app) as client:
         page = client.get("/")
         css = client.get("/static/css/app.css")
-        assert "/static/js/app.js?v=20261018-local-search" in page.text
+        assert "/static/js/app.js?v=20261028-mobile-map" in page.text
         assert "linear-gradient(90deg, #102b24" in css.text
         assert "background-size: 46px 46px" not in css.text
 
@@ -161,7 +161,7 @@ def test_pagination_has_direct_page_numbers(monkeypatch):
         assert page.status_code == 200
         assert 'class="pagination-pages"' in page.text
         assert 'aria-current="page">2</a>' in page.text
-        assert "page=1#ventes" in page.text
+        assert 'href="/#ventes"' in page.text
         assert "page=3#ventes" in page.text
 
 
@@ -298,9 +298,27 @@ def test_legal_notice_identifies_publisher_and_real_providers_without_placeholde
         assert "example.invalid" not in response.text
 
 
+def test_interior_pages_share_radar_header_styles():
+    with TestClient(app) as client:
+        for path in ('/observatoire', '/guides', '/sources', '/proposer-une-vente',
+                     '/signaler-une-vente', '/favoris', '/mentions-legales',
+                     '/confidentialite', '/cookies', '/outils/calculateur-cout'):
+            page = client.get(path)
+            assert page.status_code == 200
+            assert 'page-hero' in page.text
+            assert STYLESHEET_VERSION in page.text
+            assert page.text.count('<h1') == 1
+        css = client.get('/static/css/app.css').text
+        assert '.hero::before, .page-hero::before, .detail-hero::before' in css
+        assert '.hero::after, .page-hero::after, .detail-hero::after' in css
+
+
 def test_guides_form_a_complete_internal_content_hub():
     with TestClient(app) as client:
         index = client.get("/guides")
+        assert 'class="page-section guides-index-content"' in index.text
+        assert "Les bons réflexes pour préparer votre achat" in index.text
+        assert STYLESHEET_VERSION in index.text
         assert index.status_code == 200
         assert "Bien préparer une vente aux enchères" in index.text
         assert "Acheter un véhicule aux enchères" in index.text
@@ -480,15 +498,15 @@ def test_observatory_region_and_category_pages_are_dynamic_and_indexable():
         assert '<meta name="robots" content="noindex,nofollow">' in category.text
 
 
-def test_low_volume_city_pages_are_noindex_and_search_queries_are_not():
+def test_one_sale_city_is_indexable_and_search_queries_are_noindex():
     with TestClient(app) as client:
         city = client.get("/ville/montelimar")
         assert city.status_code == 200
         assert "Ventes aux enchères à Montélimar" in city.text
         assert '<link rel="canonical" href="http://testserver/ville/montelimar">' in city.text
-        assert '<meta name="robots" content="noindex,nofollow">' in city.text
+        assert '<meta name="robots" content="index,follow,max-image-preview:large">' in city.text
         assert 'type="application/ld+json"' in city.text
-        assert "/ville/montelimar" not in client.get("/sitemap.xml").text
+        assert "/ville/montelimar" in client.get("/sitemap.xml").text
 
         filtered = client.get("/?city=Mont%C3%A9limar")
         assert filtered.status_code == 200
@@ -733,6 +751,7 @@ def test_production_sources_have_no_demo_and_only_reviewed_sources():
             "farran-montpellier-public-calendar",
             "nice-encheres-public-calendar",
             "roanne-encheres-public-calendar",
+            "credit-municipal-lille-public-calendar",
             "credit-municipal-marseille-public-calendar",
         "gauducheau-rennes-public-calendar",
         "credit-municipal-strasbourg-public-calendar",

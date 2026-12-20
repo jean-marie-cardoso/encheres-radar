@@ -59,23 +59,17 @@ def test_same_event_keeps_its_visual_after_filtering_or_reloading():
     assert first.select_one(".brocante-card-date")["class"] == reloaded.select_one(".brocante-card-date")["class"]
 
 
-def test_all_nine_visual_assets_are_valid_lightweight_webp_and_mapped_in_css():
+def test_all_nine_visual_assets_are_valid_lightweight_webp_and_lazy_loaded():
     static_dir = Path(__file__).resolve().parents[1] / "app" / "static"
-    css = (static_dir / "css" / "app.css").read_text(encoding="utf-8")
-    expected = {
-        f".brocante-visual-{event_type}" + (f".brocante-variant-{variant}" if variant else ""):
-        f"/static/images/brocantes/{event_type}" + (f"-v{variant + 1}" if variant else "") + ".webp"
-        for event_type in TYPE_LABELS for variant in range(3)
-    }
-    mapped = {}
-    for selector, declaration in re.findall(r"(?m)^(\.brocante-visual-[^{\n]+)\s*\{([^}]+)\}", css):
-        match = re.search(r"url\(['\"](/static/images/brocantes/[^?'\"\)]+)(?:\?[^'\"\)]*)?['\"]\)", declaration)
-        if match:
-            mapped[selector.strip()] = match[1]
-
-    assert mapped == expected
-    assert len(set(mapped.values())) == 9
-    for public_path in mapped.values():
+    paths = set()
+    for event_type in TYPE_LABELS:
+        for variant in range(3):
+            image = render_card(variant, event_type).select_one("img.brocante-illustration")
+            assert image["loading"] == "lazy"
+            assert image["width"] and image["height"] and image["alt"] == ""
+            paths.add(image["src"].split("?")[0])
+    assert len(paths) == 9
+    for public_path in paths:
         path = static_dir / public_path.removeprefix("/static/")
         assert path.is_file(), public_path
         assert path.suffix == ".webp"

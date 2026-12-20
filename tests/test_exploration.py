@@ -160,4 +160,4 @@ def test_sort_is_global_stable_and_persists_in_filters_and_pagination(sales, mon
         assert "Les ventes les plus proches de votre ville de recherche." in page.text
         assert 'value="date" selected' in client.get("/?sort=distance").text
         assert 'class="hero hero-compact"' not in client.get("/").text
-        assert 'class="hero hero-compact"' in client.get("/region/auvergne-rhone-alpes").text
+        assert 'class="hero catalog-hero hero-compact"' in client.get("/region/auvergne-rhone-alpes").text

@@ -40,6 +40,20 @@ def test_idfacto_uses_professional_session_not_recycled_image_link(monkeypatch):
     assert not sale.image_url and not sale.catalog_url and not sale.summary
 
 
+def test_idfacto_keeps_sale_of_complete_garage_contents(monkeypatch):
+    html = """<div class="comp-md76ypbm wixui-repeater__item" id="garage-session">
+      <div id="comp-md76ypc7__date">30 SEPTEMBRE 2099 14H</div>
+      <div id="comp-md76ypcb1__heading"><p>VENTE JUDICIAIRE</p><p>ENTIER CONTENU D'UN GARAGE</p><p>PARIS (75)</p></div>
+      <a href="https://example.fr/vente-judiciaire-entier-contenu-dun-garage">CATALOGUE</a></div>"""
+    source = mock_page(monkeypatch, html, "https://www.idfacto-encheres.fr/")
+
+    result = calendars.idfacto_professional_calendar(source)
+
+    assert len(result) == 1
+    assert result[0].category == "Matériel professionnel"
+    assert result[0].city == "Paris"
+
+
 def test_arras_uses_month_heading_year_and_ignores_old_or_ambiguous_dates(monkeypatch):
     html = """<div class="et_pb_row"><h3>Septembre 2099</h3>
       <div class="et_pb_text_inner"><p>le jeudi 17 septembre à 14h :<br>Maison<br>Commune de AVION</p>
@@ -64,3 +78,22 @@ def test_missing_calendar_fails_instead_of_empty_success(monkeypatch, connector)
     source = mock_page(monkeypatch, "<html>Maintenance</html>", "https://example.fr/")
     with pytest.raises(ValueError, match="introuvable"):
         connector(source)
+
+
+def test_arras_accepts_readable_calendar_with_only_finished_sales(monkeypatch):
+    html = '''<div class="et_pb_row"><h3>Novembre 2020</h3>
+      <div class="et_pb_text_inner"><p>le jeudi 19 novembre à 14h : Maison</p>
+      <a href="/old.pdf">Fiche</a></div></div>'''
+    source = mock_page(monkeypatch, html, "https://example.fr/")
+    assert calendars.arras_judicial_calendar(source) == []
+
+
+@pytest.mark.parametrize("html", [
+    '<div class="et_pb_row"><h3>Informations</h3><p>Maintenance</p></div>',
+    '<div class="et_pb_row"><h3>Novembre 2099</h3><p>Date illisible</p></div>',
+    '<div class="et_pb_row"><h3>Novembre 2099</h3><p>le jeudi 19 novembre à 14h : Maison</p></div>',
+])
+def test_arras_does_not_mistake_broken_calendar_for_finished_sales(monkeypatch, html):
+    source = mock_page(monkeypatch, html, "https://example.fr/")
+    with pytest.raises(ValueError, match="structure à vérifier"):
+        calendars.arras_judicial_calendar(source)

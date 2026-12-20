@@ -20,7 +20,7 @@ def test_brocante_pages_render_without_api_key():
     with TestClient(app) as client:
         page = client.get("/brocantes")
         assert page.status_code == 200
-        assert "Brocantes et vide-greniers en France" in page.text
+        assert "Brocantes et vide-greniers" in page.text
         assert "Alimentation DATAtourisme en attente" in page.text
         assert client.get("/brocantes/rss.xml").status_code == 200
         assert "/brocantes" in client.get("/sitemap.xml").text
@@ -87,6 +87,38 @@ def test_snapshot_ignores_duplicate_source_event():
         assert (inserted, updated) == (1, 0)
         listings = list(db.scalars(select(BrocanteListing).where(BrocanteListing.external_id == "duplicate-event-test")))
         assert len(listings) == 1
+
+
+def test_snapshot_removes_only_stale_listing_from_shared_event():
+    now = utcnow()
+    payload = {
+        "external_id": "current-shared-event", "title": "Brocante partagée",
+        "event_type": "brocante", "start_at": now + timedelta(days=2),
+        "end_at": now + timedelta(days=2, hours=8), "start_time_known": True,
+        "organizer": "Test", "venue_name": "", "address": "", "postal_code": "69000",
+        "city": "Lyon", "region": "Auvergne-Rhône-Alpes", "country": "France",
+        "latitude": "45.764", "longitude": "4.8357", "producer_name": "Test",
+        "source_updated_at": now, "source_url": "https://example.test/current-shared-event",
+    }
+    with SessionLocal() as db:
+        _store_snapshot(db, [payload], now)
+        db.commit()
+        current = db.scalar(select(BrocanteListing).where(BrocanteListing.external_id == "current-shared-event"))
+        db.add(BrocanteListing(
+            event_id=current.event_id, source_key="datatourisme-brocantes",
+            source_name="DATAtourisme — brocantes et vide-greniers",
+            external_id="stale-shared-event", source_url="https://example.test/stale-shared-event",
+            is_active=True, first_seen_at=now - timedelta(days=1), last_seen_at=now - timedelta(days=1),
+        ))
+        db.commit()
+
+        inserted, updated = _store_snapshot(db, [payload], now + timedelta(minutes=1))
+        db.commit()
+
+        assert (inserted, updated) == (0, 1)
+        assert db.get(BrocanteEvent, current.event_id) is not None
+        remaining = list(db.scalars(select(BrocanteListing).where(BrocanteListing.event_id == current.event_id)))
+        assert [listing.external_id for listing in remaining] == ["current-shared-event"]
 
 
 def test_finished_brocantes_are_deleted_not_archived():

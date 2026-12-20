@@ -138,6 +138,35 @@ def test_department_filters_survive_pagination_and_feed(local_site):
     assert client.get('/brocantes?department=inconnu').status_code == 404
 
 
+def test_catalog_homepages_use_same_component_without_country_suffix(local_site):
+    client, _ = local_site
+    intros = []
+    for path in ['/', '/brocantes']:
+        soup = BeautifulSoup(client.get(path).text, 'html.parser')
+        assert soup.select_one('.catalog-hero')
+        assert 'en france' not in soup.h1.get_text().lower()
+        intros.append(soup.select_one('.hero-copy > p').get_text())
+        assert len(soup.select('.search-mode-links')) == 1
+    assert intros[0] == intros[1]
+    assert BeautifulSoup(client.get('/').text, 'html.parser').h1.get_text().strip() == 'Ventes aux enchères'
+
+
+def test_brocantes_share_auction_hero_and_keep_local_information(local_site):
+    client, _ = local_site
+    for path in ['/brocantes', '/brocantes/departement/gironde', '/brocantes?type=braderie']:
+        soup = BeautifulSoup(client.get(path).text, 'html.parser')
+        hero = soup.select_one('section.hero')
+        assert hero.select_one('.hero-grid .hero-copy h1')
+        assert hero.select_one('.trust-row')
+        assert hero.select_one('.hero-stat .hero-stat-total strong')
+        assert 'dans cette sélection' in hero.get_text()
+        assert soup.select_one('.search-zone .search-mode-links')
+        for link in hero.select('.hero-stat-footer a'):
+            assert soup.select_one(link['href'])
+        assert not soup.select('.brocante-count')
+    assert soup.select_one('.search-mode-links [aria-current="page"]')['href'] == '/brocantes'
+
+
 def test_both_search_forms_keep_secondary_filters_accessible(local_site):
     client, _ = local_site
     for path in ['/', '/brocantes']:
@@ -173,3 +202,78 @@ def test_enriching_a_title_preserves_dedup_identity_and_old_link_redirect(local_
     old=client.get(f'/encheres/{original_id}/{original_slug}',follow_redirects=False)
     assert old.status_code==301
     assert old.headers['location'].startswith(f'/encheres/{original_id}/')
+
+
+def test_permanent_city_survives_without_any_sale(local_site):
+    client, _ = local_site
+    for slug in ("montpellier", "lorient", "tours", "lyon"):
+        response = client.get(f"/ville/{slug}")
+        assert response.status_code == 200
+        soup = BeautifulSoup(response.text, "html.parser")
+        assert soup.select_one('link[rel="canonical"]')["href"] == f"http://testserver/ville/{slug}"
+        assert "noindex" not in soup.select_one('meta[name="robots"]')["content"]
+        assert soup.find("a", string="Voir les ventes à 50 km")
+        assert f"/ville/{slug}</loc>" in client.get("/sitemap.xml").text
+        assert f'href="/ville/{slug}"' in client.get("/villes").text
+    assert client.get("/ville/inconnue").status_code == 404
+
+
+def test_pagination_canonical_and_out_of_range(local_site, monkeypatch):
+    from dataclasses import replace
+    import app.main as main_module
+
+    client, _ = local_site
+    monkeypatch.setattr(main_module, "settings", replace(main_module.settings, items_per_page=1))
+    path = "/brocantes/departement/gironde"
+    first = client.get(path + "?page=1&date=90", follow_redirects=False)
+    assert first.status_code == 301
+    assert first.headers["location"] == path + "?date=90"
+    response = client.get(path + "?page=2")
+    soup = BeautifulSoup(response.text, "html.parser")
+    assert soup.select_one('link[rel="canonical"]')["href"] == f"http://testserver{path}?page=2"
+    assert "noindex" not in soup.select_one('meta[name="robots"]')["content"]
+    assert client.get(path + "?page=9999").status_code == 404
+    assert client.get("/?page=9999").status_code == 404
+
+
+@pytest.mark.parametrize('count', [0, 1, 2, 3])
+@pytest.mark.parametrize('path,region', [
+    ('/ville/paris', 'Île-de-France'),
+    ('/region/bourgogne-franche-comte', 'Bourgogne-Franche-Comté'),
+    ('/region/provence-alpes-cote-d-azur', 'Provence-Alpes-Côte d’Azur'),
+    ('/categorie/collections', 'Île-de-France'),
+])
+def test_auction_landing_indexing_matches_active_inventory(local_site, count, path, region):
+    client, factory = local_site
+    now = utcnow()
+    with factory() as db:
+        for index in range(max(count, 1)):
+            _, auction = upsert_payload(db, AuctionPayload(
+                source_key='seo-test', source_name='Test',
+                title='Vente de collections', category='Collections', city='Paris',
+                region=region, house_name='Maison test',
+                start_at=now + timedelta(days=index + 2),
+                source_url=f'https://example.test/seo/{index}', external_id=str(index),
+            ), now)
+            if count == 0:
+                for listing in auction.listings:
+                    listing.is_active = False
+        db.commit()
+    response = client.get(path)
+    assert response.status_code == 200
+    soup = BeautifulSoup(response.text, 'html.parser')
+    expected = 'http://testserver' + path
+    assert soup.select_one('link[rel="canonical"]')['href'] == expected
+    assert ('noindex' not in soup.select_one('meta[name="robots"]')['content']) == (count > 0)
+    assert 'noindex' not in response.headers.get('x-robots-tag', '')
+    sitemap = client.get('/sitemap.xml').text
+    assert (f'<loc>{expected}</loc>' in sitemap) == (count > 0)
+    if count:
+        assert 'Questions sur les ventes' in response.text or 'Questions fréquentes' in response.text
+    filtered = client.get(path + '?sort=date')
+    filtered_soup = BeautifulSoup(filtered.text, 'html.parser')
+    assert 'noindex' in filtered_soup.select_one('meta[name="robots"]')['content']
+    assert filtered_soup.select_one('link[rel="canonical"]')['href'] == expected
+    assert expected + '?sort=' not in sitemap
+    if not path.startswith('/ville/'):
+        assert (f'<loc>http://testserver/observatoire{path}</loc>' in sitemap) == (count >= 3)
