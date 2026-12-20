@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block head %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ calculator_jsonld|safe }}</script>{% endblock %}
+{% block content %}
+<section class="page-hero calculator-hero"><div class="container">
+  <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span><a href="/guides">Guides</a><span>›</span><span>Calculateur</span></nav>
+  <span class="eyebrow">Outil gratuit</span><h1>Calculez le vrai coût avant d’enchérir</h1><p>Estimez votre dépense complète ou partez de votre budget pour fixer une enchère maximale.</p>
+  <div class="guide-meta"><span>Calcul instantané</span><span>Aucune donnée envoyée</span><span>Résultat indicatif</span></div>
+</div></section>
+
+<section class="page-section calculator-section"><div class="container">
+  <div class="calculator-layout" data-cost-calculator>
+    <form class="calculator-form" action="#">
+      <div class="calculator-heading"><div><span class="eyebrow">Votre estimation</span><h2>Renseignez les coûts connus</h2></div><div class="calculator-actions"><button type="button" class="calculator-example" data-load-example>Recharger l’exemple</button><button type="button" class="calculator-reset" data-clear-calculator>Tout vider</button></div></div>
+      <div class="calculator-example-note"><strong>Exemple modifiable</strong><span>Achat d’un véhicule adjugé 10 000 €, avec frais, transport et remise en état.</span></div>
+      <div class="calculator-fields">
+        <label class="calculator-field calculator-field-main"><span>Prix d’adjudication envisagé</span><span class="input-money"><input id="hammerPrice" inputmode="decimal" autocomplete="off" value="10000" aria-describedby="hammerHelp"><b>€</b></span><small id="hammerHelp">Montant de votre enchère, avant les frais.</small></label>
+        <label class="calculator-field"><span>Frais acheteur TTC</span><span class="input-money"><input id="buyerRate" inputmode="decimal" autocomplete="off" value="20"><b>%</b></span><small>Utilisez le taux total publié dans les conditions.</small></label>
+        <label class="calculator-field"><span>Frais de plateforme</span><span class="input-money"><input id="platformRate" inputmode="decimal" autocomplete="off" value="0"><b>%</b></span><small>Seulement s’ils s’ajoutent aux frais acheteur.</small></label>
+        <label class="calculator-field"><span>Autres frais fixes</span><span class="input-money"><input id="fixedCosts" inputmode="decimal" autocomplete="off" value="100"><b>€</b></span></label>
+        <label class="calculator-field"><span>Transport ou enlèvement</span><span class="input-money"><input id="transportCosts" inputmode="decimal" autocomplete="off" value="500"><b>€</b></span></label>
+        <label class="calculator-field"><span>Stockage ou gardiennage</span><span class="input-money"><input id="storageCosts" inputmode="decimal" autocomplete="off" value="0"><b>€</b></span></label>
+        <label class="calculator-field calculator-field-wide"><span>Remise en état et marge de sécurité</span><span class="input-money"><input id="repairCosts" inputmode="decimal" autocomplete="off" value="1000"><b>€</b></span><small>Entretien, réparation, formalités et imprévus.</small></label>
+      </div>
+    </form>
+
+    <aside class="calculator-result" aria-live="polite">
+      <span class="eyebrow">Coût estimé</span><strong id="totalCost">0 €</strong><p>Montant total à prévoir selon vos valeurs.</p>
+      <dl class="calculator-breakdown">
+        <div><dt>Adjudication</dt><dd id="resultHammer">0 €</dd></div>
+        <div><dt>Frais acheteur</dt><dd id="resultBuyer">0 €</dd></div>
+        <div><dt>Plateforme</dt><dd id="resultPlatform">0 €</dd></div>
+        <div><dt>Autres coûts</dt><dd id="resultOther">0 €</dd></div>
+      </dl>
+      <div class="budget-reverse">
+        <span class="eyebrow">Calcul inverse</span><h2>Quelle enchère maximale ?</h2>
+        <label><span>Mon budget total</span><span class="input-money input-money-dark"><input id="totalBudget" inputmode="decimal" autocomplete="off" value="15000"><b>€</b></span></label>
+        <small>Avec les mêmes taux et coûts fixes saisis à gauche.</small>
+        <output id="maximumBid">—</output><span class="maximum-bid-label">enchère maximale estimée</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="calculator-help-grid">
+    <article class="prose-card"><span class="eyebrow">À vérifier</span><h2>Ne comptez pas deux fois la TVA</h2><p>Saisissez le taux acheteur total TTC indiqué par l’organisateur. Si les conditions présentent plusieurs taux ou régimes, faites un calcul séparé pour le lot concerné.</p></article>
+    <article class="prose-card"><span class="eyebrow">Limite</span><h2>Une estimation, pas une facture</h2><p>Le calculateur ne connaît pas les conditions de la vente. Les montants publiés par l’organisateur restent prioritaires.</p><a href="/guides/frais-et-conditions">Comprendre les frais →</a></article>
+    <article class="prose-card"><span class="eyebrow">Prochaine étape</span><h2>Respectez votre plafond</h2><p>Notez l’enchère maximale calculée avant la séance et conservez une marge pour les coûts encore inconnus.</p><a href="/#ventes">Explorer les ventes →</a></article>
+  </div>
+</div></section>
+{% endblock %}
+{% block scripts %}<script nonce="{{ csp_nonce }}" src="{{ url_for('static', path='/js/calculator.js') }}?v=20260821-csp" defer></script>{% endblock %}

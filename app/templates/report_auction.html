@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">Mise à jour rapide</span><h1>Corriger ou retirer une vente</h1><p>Organisateur, plateforme ou personne concernée : signalez une erreur, une annulation ou demandez le retrait d’une fiche.</p></div></section>
+<section class="page-section"><div class="container prose-layout">
+  <div class="panel-card">
+    {% if submitted %}
+    <div class="callout"><strong>Demande reçue.</strong><p>Elle sera contrôlée rapidement. La fiche sera corrigée ou retirée si la demande est justifiée.</p></div>
+    {% else %}
+    {% if errors %}<div class="warning-box" role="alert"><strong>Formulaire incomplet</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+    <form class="submission-form" method="post" action="/signaler-une-vente">
+      <input type="hidden" name="form_token" value="{{ form_token }}">
+      <div class="form-grid">
+        <label><span>Type de demande</span><select name="request_type" required><option value="">Choisir</option><option value="correction" {% if values.get('request_type') == 'correction' %}selected{% endif %}>Correction</option><option value="removal" {% if values.get('request_type') == 'removal' %}selected{% endif %}>Retrait</option></select></label>
+        <label><span>Votre courriel</span><input type="email" name="contact_email" maxlength="320" required value="{{ values.get('contact_email', '') }}"></label>
+        <label class="form-wide"><span>Lien de la vente concernée</span><input type="url" name="auction_url" maxlength="1500" required placeholder="https://" value="{{ values.get('auction_url', '') }}"></label>
+        <label class="form-wide"><span>Motif</span><textarea name="details" maxlength="4000" required rows="6">{{ values.get('details', '') }}</textarea></label>
+        <label class="honeypot" aria-hidden="true"><span>Site web</span><input name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <label class="check-row"><input type="checkbox" name="accept_rules" value="yes" required> <span>Je confirme que cette demande est exacte et faite de bonne foi.</span></label>
+      <button class="button button-primary" type="submit">Envoyer la demande</button>
+    </form>
+    {% endif %}
+  </div>
+  <aside class="sidebar"><div class="sidebar-card"><h2>Traitement</h2><p>La demande n’est pas publiée. Le courriel sert seulement à vérifier et traiter le signalement.</p></div></aside>
+</div></section>
+{% endblock %}

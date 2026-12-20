@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block head %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ monthly_jsonld|safe }}</script>{% endblock %}
+{% block content %}
+<section class="page-hero observatory-hero"><div class="container">
+  <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span><a href="/observatoire">Observatoire</a><span>›</span><span>{{ month_label }}</span></nav>
+  <span class="eyebrow">Données agrégées</span>
+  <h1>Ventes aux enchères en France — {{ month_label }}</h1>
+  <p>{{ summary }}</p>
+</div></section>
+<section class="page-section"><div class="container">
+  <div class="metric-grid observatory-metrics">
+    <article class="metric-featured"><strong>{{ snapshot.total }}</strong><span>ventes actives</span><small>Au moment de la photographie</small></article>
+    <article><strong>{{ snapshot.city_count }}</strong><span>villes représentées</span></article>
+    <article><strong>{{ snapshot.region_count }}</strong><span>régions couvertes</span></article>
+    <article><strong>{{ snapshot.source_count }}</strong><span>sources actives</span></article>
+  </div>
+  <article class="observatory-synthesis"><span class="eyebrow">Synthèse</span><h2>Ce que montrait le calendrier</h2><p>{{ summary }}</p><p>Ces chiffres décrivent le périmètre couvert par Enchères Radar. Ils ne constituent pas une statistique officielle de l’ensemble du marché.</p></article>
+  {% if comparison %}
+  <div class="trend-grid monthly-comparison">
+    <article><strong>{{ '%+d'|format(comparison.total) }}</strong><span>ventes actives</span></article>
+    <article><strong>{{ '%+d'|format(comparison.cities) }}</strong><span>villes</span></article>
+    <article><strong>{{ '%+d'|format(comparison.regions) }}</strong><span>régions</span></article>
+    <article><strong>{{ '%+d'|format(comparison.sources) }}</strong><span>sources</span></article>
+  </div>
+  <p class="monthly-method">Écart avec {{ comparison.month }}. Une baisse peut venir de ventes terminées supprimées ou d’une couverture différente.</p>
+  {% endif %}
+  <div class="observatory-grid observatory-ranks monthly-ranks">
+    <article class="rank-card"><span class="eyebrow">Catégories</span><h2>Les plus représentées</h2><ol>{% for name, count in categories %}<li><a href="/categorie/{{ name|slugify }}"><span>{{ name }}</span><strong>{{ count }}</strong></a></li>{% endfor %}</ol></article>
+    <article class="rank-card"><span class="eyebrow">Régions</span><h2>Les plus représentées</h2><ol>{% for name, count in regions %}<li><a href="/region/{{ name|slugify }}"><span>{{ name }}</span><strong>{{ count }}</strong></a></li>{% endfor %}</ol></article>
+    <article class="rank-card"><span class="eyebrow">Formats</span><h2>Répartition</h2><ol>{% for name, count in modes %}<li><span>{{ mode_labels.get(name, name) }}</span><strong>{{ count }}</strong></li>{% endfor %}</ol></article>
+  </div>
+  <p class="monthly-method"><strong>Vie privée et archivage :</strong> cette page conserve seulement des totaux. Les ventes terminées restent supprimées de la base.</p>
+</div></section>
+{% endblock %}

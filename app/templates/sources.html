@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">Transparence</span><h1>Sources et méthode de collecte</h1><p>Enchères Radar est un moteur de recherche indépendant. Il référence les ventes et redirige systématiquement vers l’organisateur ou la plateforme d’origine.</p></div></section>
+<section class="page-section"><div class="container content-layout">
+  <div>
+    <div class="source-table">
+      {% for source in sources %}
+      {% set run = latest_runs.get(source.key) %}
+      <article class="source-card">
+        <div><span class="status-dot {% if source.enabled %}enabled{% endif %}"></span><div><h2>{{ source.name }}</h2><p><code>{{ source.connector }}</code> · base déclarée : <strong>{{ source.rights_basis }}</strong></p></div></div>
+        <dl>
+          <div><dt>État</dt><dd>{% if source.enabled %}Activée{% else %}Désactivée{% endif %}</dd></div>
+          <div><dt>Dernier passage</dt><dd>{% if run %}{{ run.started_at|datetime_fr }}{% else %}Jamais{% endif %}</dd></div>
+          <div><dt>Résultat</dt><dd>{% if run %}{{ run.status }} · {{ run.fetched_count }} élément(s){% else %}—{% endif %}</dd></div>
+        </dl>
+        {% if source.note %}<p class="source-note">{{ source.note }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  <aside class="sidebar">
+    <div class="sidebar-card"><span class="eyebrow">Règle de collecte</span><h2>Une règle par source</h2><p>Aucun accord global n’est supposé. Chaque source est évaluée séparément : flux officiel, API, licence ouverte, autorisation ou métadonnées publiques accessibles sans contourner une protection technique.</p><p>La publicité autour des résultats ne bloque pas une source non vérifiée. Seule une interdiction commerciale explicite entraîne sa désactivation.</p></div>
+    <div class="sidebar-card"><h2>Données conservées</h2><p>Titre, date, ville, organisateur, catégorie, format et lien officiel. Aucun catalogue, lot, PDF, photographie ou description complète n’est recopié.</p></div>
+    <div class="sidebar-card"><h2>Ajout gratuit</h2><p>Une maison de ventes peut proposer gratuitement une vente. Le lien officiel reste toujours visible.</p><a class="button button-primary button-block" href="/proposer-une-vente">Proposer une vente</a></div>
+    <div class="sidebar-card"><h2>Vous êtes référencé ?</h2><p>Un badge simple est disponible pour les organisateurs qui souhaitent indiquer leur présence dans le moteur.</p><a class="button button-secondary button-block" href="/kit-partenaires">Voir le kit partenaire</a></div>
+  </aside>
+</div></section>
+{% endblock %}

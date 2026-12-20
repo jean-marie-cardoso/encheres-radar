@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero legal-hero">
+  <div class="container">
+    <span class="eyebrow">Vie privée</span>
+    <h1>Politique relative aux cookies</h1>
+    <p>Cette page explique simplement les cookies et stockages locaux pouvant être utilisés sur Enchères Radar.</p>
+  </div>
+</section>
+<section class="page-section">
+  <div class="container prose-layout cookie-layout">
+    <article class="prose-card prose-long cookie-policy">
+      <div class="cookie-status" role="status">
+        <span class="cookie-status-mark" aria-hidden="true">✓</span>
+        <div><strong>Aucun cookie publicitaire actuellement</strong><p>Enchères Radar ne charge aujourd’hui ni publicité, ni outil de mesure d’audience, ni traceur de personnalisation.</p></div>
+      </div>
+      <p class="legal-update">Dernière mise à jour : 14 septembre 2026</p>
+
+      <h2>Stockages utilisés</h2>
+      <p>Le site utilise uniquement les stockages utiles à une fonction demandée ou à sa sécurité. Le stockage local du navigateur est considéré comme un traceur au même titre qu’un cookie.</p>
+      <div class="cookie-table-wrap">
+        <table class="cookie-table">
+          <thead><tr><th>Nom</th><th>Finalité</th><th>Durée</th><th>Consentement</th></tr></thead>
+          <tbody>
+            <tr>
+              <td data-label="Nom"><code>encheres-radar-favorites-v1</code><small>Stockage local</small></td>
+              <td data-label="Finalité">Mémoriser les ventes ajoutées aux favoris sur cet appareil. À l’ouverture de la sélection, leurs identifiants sont transmis au serveur pour charger les fiches disponibles, sans y enregistrer votre liste de favoris.</td>
+              <td data-label="Durée">Jusqu’à leur suppression par vous ou par le navigateur.</td>
+              <td data-label="Consentement">Non requis : fonction demandée par l’utilisateur.</td>
+            </tr>
+            <tr>
+              <td data-label="Nom"><code>encheres-radar-filter-scroll</code><small>Stockage de session temporaire</small></td>
+              <td data-label="Finalité">Conserver la position de la page pendant le rechargement déclenché par un changement de filtre.</td>
+              <td data-label="Durée">Supprimé immédiatement après le rechargement, ou à la fermeture de l’onglet.</td>
+              <td data-label="Consentement">Non requis : continuité de la navigation demandée par l’utilisateur.</td>
+            </tr>
+            <tr>
+              <td data-label="Nom"><code>encheres-radar-admin-token</code><small>Stockage de session</small></td>
+              <td data-label="Finalité">Maintenir l’accès à l’interface d’administration. Il ne concerne pas la navigation publique.</td>
+              <td data-label="Durée">Session de l’onglet.</td>
+              <td data-label="Consentement">Non requis : accès d’administration.</td>
+            </tr>
+            <tr>
+              <td data-label="Nom"><code>cf_clearance</code>, <code>__cf_bm</code><small>Cookies Cloudflare éventuels</small></td>
+              <td data-label="Finalité">Protéger le site contre les abus et mémoriser le passage d’un contrôle de sécurité. Ils ne sont déposés que si les fonctions Cloudflare concernées les utilisent.</td>
+              <td data-label="Durée">Variable selon le contrôle de sécurité.</td>
+              <td data-label="Consentement">Non requis : sécurité du service.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Publicité et mesure d’audience</h2>
+      <p>Aucune régie publicitaire et aucun outil de mesure d’audience ne sont actifs à ce jour. Si des traceurs non nécessaires sont ajoutés plus tard, ils resteront bloqués avant votre choix. Un panneau permettra d’accepter, de refuser ou de modifier ce choix avec la même facilité. Cette page sera alors actualisée.</p>
+
+      <h2>Gérer vos données locales</h2>
+      <p>Vous pouvez supprimer les cookies et données de site depuis les réglages de votre navigateur. Le bouton ci-dessous efface seulement vos favoris Enchères Radar sur cet appareil.</p>
+      <div class="cookie-actions">
+        <button class="button button-secondary" type="button" data-clear-favorites>Effacer mes favoris</button>
+        <span class="cookie-action-result" data-clear-favorites-result aria-live="polite"></span>
+      </div>
+
+      <h2>En savoir plus</h2>
+      <p>Consultez aussi notre <a href="/confidentialite">politique de confidentialité</a>, les <a href="https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi" target="_blank" rel="noopener noreferrer">informations de la CNIL</a> et la <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" target="_blank" rel="noopener noreferrer">liste des cookies Cloudflare</a>.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

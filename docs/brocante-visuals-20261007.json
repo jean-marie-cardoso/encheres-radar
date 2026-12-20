@@ -1,0 +1,56 @@
+{
+  "created": "2026-10-07",
+  "generator": "image_gen built-in",
+  "usage": "Images d’illustration générées, ne représentent pas les événements réels.",
+  "selection": "event.id % 3 ; variante 0 originale, 1 v2, 2 v3",
+  "assets": [
+    {
+      "file": "app/static/images/brocantes/brocante-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square website listing-card illustrative image for French brocantes on Enchères Radar, not a documentary image of an actual event. Generate one single full-bleed square photorealistic editorial scene, no collage. Match a cohesive warm natural style with restrained forest green, cream canvas, warm aged wood, soft daylight, believable worn materials. Main subjects must remain readable in a narrow central crop used behind white date labels; natural uncluttered composition. No lettering, text, signs, logos, watermarks or recognizable people. No price labels. Scene: close view of a French flea-market stall under a cream awning, a rustic wooden table of varied blue-and-white ceramic bowls and glazed pitchers, green glass bottles, wicker baskets, a small old brass candlestick. Stone village buildings softly blurred behind, dappled morning light. Eye-level three-quarter view, strongly different silhouette from a furniture-and-mirror stall.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/brocantes/brocante-v3.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square website listing-card illustrative image for French brocantes on Enchères Radar, not a documentary image of an actual event. Generate one single full-bleed square photorealistic editorial scene, no collage. Match a cohesive warm natural style with restrained forest green, cream canvas, warm aged wood, soft daylight, believable worn materials. Main subjects must remain readable in a narrow central crop used behind white date labels; natural uncluttered composition. No lettering, text, signs, logos, watermarks or recognizable people. No price labels. Scene: a charming secondhand furniture stand beside a French stone market hall, two patinated honey-brown wooden chairs with woven seats, an old unbranded dark radio and brass desk lamp on a small cabinet, a few framed botanical prints with no visible writing. Muted sage shutter in the background. Side-lit afternoon, tactile wood detail. No large ornate mirror, no porcelain as main subject.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/brocantes/vide-grenier-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square website listing-card illustrative image for French brocantes on Enchères Radar, not a documentary image of an actual event. Generate one single full-bleed square photorealistic editorial scene, no collage. Match a cohesive warm natural style with restrained forest green, cream canvas, warm aged wood, soft daylight, believable worn materials. Main subjects must remain readable in a narrow central crop used behind white date labels; natural uncluttered composition. No lettering, text, signs, logos, watermarks or recognizable people. No price labels. Scene: ordinary family garage-sale trestle table outdoors on a French village green. A plain wooden toy train, vintage building blocks, two cloth teddy bears, colorful unmarked children's books stacked with spines away and simple board-game boxes without lettering, a small wicker basket. Linen tablecloth, soft trees and pale market tents in background. Close slightly elevated view, approachable and authentic, no luxury antiques.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/brocantes/vide-grenier-v3.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square website listing-card illustrative image for French brocantes on Enchères Radar, not a documentary image of an actual event. Generate one single full-bleed square photorealistic editorial scene, no collage. Match a cohesive warm natural style with restrained forest green, cream canvas, warm aged wood, soft daylight, believable worn materials. Main subjects must remain readable in a narrow central crop used behind white date labels; natural uncluttered composition. No lettering, text, signs, logos, watermarks or recognizable people. No price labels. Scene: weekend French vide-grenier stall seen at a diagonal, a wood crate of vinyl records with plain abstract covers and no writing, a generic old film camera, stacked small books facing pages outward, secondhand kitchen glasses and enamel coffee pot on a weathered folding table. Blurred pale village lane and canopy behind. Fresh soft morning light, muted green and terracotta details.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/brocantes/braderie-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square website listing-card illustrative image for French brocantes on Enchères Radar, not a documentary image of an actual event. Generate one single full-bleed square photorealistic editorial scene, no collage. Match a cohesive warm natural style with restrained forest green, cream canvas, warm aged wood, soft daylight, believable worn materials. Main subjects must remain readable in a narrow central crop used behind white date labels; natural uncluttered composition. No lettering, text, signs, logos, watermarks or recognizable people. No price labels. Scene: quiet neighborhood braderie clothes stall, close three-quarter view of a simple rack of linen shirts and knitted cardigans in cream, sage, faded blue and soft ochre, folded scarves and a wicker basket on a table. French pale stone arcade softly blurred behind. Natural diffused daylight. Clothing is central and fills crop, no mannequins, no brand labels, no large crowd.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/brocantes/braderie-v3.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square website listing-card illustrative image for French brocantes on Enchères Radar, not a documentary image of an actual event. Generate one single full-bleed square photorealistic editorial scene, no collage. Match a cohesive warm natural style with restrained forest green, cream canvas, warm aged wood, soft daylight, believable worn materials. Main subjects must remain readable in a narrow central crop used behind white date labels; natural uncluttered composition. No lettering, text, signs, logos, watermarks or recognizable people. No price labels. Scene: a French community secondhand braderie table under a light canvas canopy, neat piles of textured folded linen and cotton clothing, straw hats and a plain leather satchel in foreground, a short rack of secondhand coats receding softly, a wooden stool and wicker hamper. Framing focused on tabletop rather than long street perspective. Warm overcast light, calm green/cream/brown palette, no mirrors or books as central subject.",
+      "dimensions": [
+        720,
+        720
+      ]
+    }
+  ]
+}

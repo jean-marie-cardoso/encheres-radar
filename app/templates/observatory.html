@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero observatory-hero"><div class="container"><span class="eyebrow">Données agrégées</span><h1>Observatoire des ventes aux enchères</h1><p>Comprendre les ventes à venir : prochaines échéances, territoires actifs, catégories et formats.</p></div></section>
+<section class="page-section"><div class="container">
+  <div class="metric-grid observatory-metrics">
+    <a class="metric-link" href="{{ metric_urls.total }}"><article class="metric-featured"><strong>{{ total }}</strong><span>ventes actives</span><small>Voir toutes les ventes →</small></article></a>
+    <a class="metric-link" href="{{ metric_urls.today }}"><article><strong>{{ today_count }}</strong><span>aujourd’hui</span><small>Voir les ventes du jour →</small></article></a>
+    <a class="metric-link" href="{{ metric_urls.next_7 }}"><article><strong>{{ next_7 }}</strong><span>dans les 7 jours</span><small>Voir la sélection →</small></article></a>
+    <a class="metric-link" href="{{ metric_urls.cities }}"><article><strong>{{ city_count }}</strong><span>villes représentées</span><small>Voir toutes les villes →</small></article></a>
+    <a class="metric-link" href="{{ metric_urls.regions }}"><article><strong>{{ region_count }}</strong><span>régions couvertes</span><small>Voir toutes les régions →</small></article></a>
+    <a class="metric-link" href="{{ metric_urls.sources }}"><article><strong>{{ source_count }}</strong><span>sources avec ventes actives</span><small>Voir les sources →</small></article></a>
+  </div>
+
+  <div class="section-heading observatory-section-heading"><div><span class="eyebrow">Prochaines échéances</span><h2>Ce qui arrive maintenant</h2><p class="section-subtitle">Cliquez sur un chiffre pour ouvrir les ventes correspondantes.</p></div>{% if busiest_day and busiest_day.count %}<a class="busiest-day" href="{{ busiest_day.url }}"><small>Journée la plus chargée</small><strong>{{ busiest_day.label }}</strong><span>{{ busiest_day.count }} vente{% if busiest_day.count != 1 %}s{% endif %} →</span></a>{% endif %}</div>
+  <div class="observatory-dashboard">
+    <article class="data-card calendar-card">
+      <div class="data-card-heading"><div><span class="eyebrow">14 jours</span><h2>Calendrier des prochaines ventes</h2></div><strong>{{ next_30 }}<small> sous 30 jours</small></strong></div>
+      <div class="calendar-chart">
+        {% for day in calendar_days %}
+        {% if day.url %}<a class="calendar-row calendar-row-link" href="{{ day.url }}"><span>{{ day.label }}</span><div><i style="width: {{ day.percent }}%"></i></div><strong>{{ day.count }}</strong></a>{% else %}<div class="calendar-row is-empty"><span>{{ day.label }}</span><div><i style="width: 0"></i></div><strong>0</strong></div>{% endif %}
+        {% endfor %}
+      </div>
+    </article>
+    <article class="data-card horizon-card">
+      <span class="eyebrow">Horizon</span><h2>Répartition dans le temps</h2>
+      <div class="horizon-list">
+        {% for item in horizons %}<a href="{{ item.url }}"><span>{{ item.label }}</span><strong>{{ item.count }}</strong><i><b style="width: {{ item.percent }}%"></b></i></a>{% endfor %}
+      </div>
+    </article>
+  </div>
+
+  <div class="section-heading observatory-rank-heading"><div><span class="eyebrow">Territoires et univers</span><h2>Où se trouvent les ventes ?</h2></div></div>
+  <div class="observatory-grid observatory-ranks">
+    <article class="rank-card"><span class="eyebrow">Top 10</span><h2>Catégories les plus actives</h2><ol>{% for name, count in categories %}<li><a href="/observatoire/categorie/{{ name|slugify }}"><span>{{ name }}</span><strong>{{ count }}</strong></a></li>{% else %}<li>Aucune donnée réelle importée.</li>{% endfor %}</ol></article>
+    <article class="rank-card"><span class="eyebrow">Top 10</span><h2>Régions les plus actives</h2><ol>{% for name, count in regions %}<li><a href="/observatoire/region/{{ name|slugify }}"><span>{{ name }}</span><strong>{{ count }}</strong></a></li>{% else %}<li>Aucune donnée géographique disponible.</li>{% endfor %}</ol><a class="rank-more" href="/regions">Voir toutes les régions →</a></article>
+    <article class="rank-card"><span class="eyebrow">Top 10</span><h2>Villes les plus actives</h2><ol>{% for name, count in cities %}<li><a href="/ville/{{ name|slugify }}"><span>{{ name }}</span><strong>{{ count }}</strong></a></li>{% else %}<li>Aucune ville disponible.</li>{% endfor %}</ol><a class="rank-more" href="/villes">Voir toutes les villes →</a></article>
+  </div>
+
+  <div class="observatory-footer-grid">
+    <article class="data-card format-card"><span class="eyebrow">Formats</span><h2>Répartition par format</h2><div class="format-list">{% for item in mode_stats %}<a href="{{ item.url }}"><span><i class="format-dot format-{{ item.key }}"></i>{{ item.label }}</span><strong>{{ item.count }} <small>{{ item.percent }} %</small></strong><b><i style="width: {{ item.percent }}%"></i></b></a>{% endfor %}</div></article>
+    <article class="prose-card observatory-note"><span class="eyebrow">Méthode</span><h2>Comment ces chiffres sont-ils produits ?</h2><p>Chaque connecteur normalise les dates, lieux, catégories et formats. Le moteur rapproche ensuite les annonces susceptibles de désigner la même vente.</p><p><strong>{{ organizer_count }}</strong> organisateurs différents sont actuellement identifiés. Ces indicateurs ne sont pas une statistique officielle du marché : ils représentent uniquement le périmètre couvert par les sources actives.</p><a href="/sources">Voir les sources et la méthode →</a></article>
+  </div>
+
+  <div class="section-heading observatory-rank-heading"><div><span class="eyebrow">Détection</span><h2>Ce qui vient d’apparaître</h2><p class="section-subtitle">{{ newly_detected_count }} vente{% if newly_detected_count != 1 %}s{% endif %} détectée{% if newly_detected_count != 1 %}s{% endif %} durant les 7 derniers jours.</p></div></div>
+  {% if newly_detected %}<div class="auction-list compact-list newly-detected-list">{% for auction in newly_detected %}{% include 'partials/auction_card.html' %}{% endfor %}</div>{% else %}<p class="empty-state">Aucune nouvelle vente détectée cette semaine.</p>{% endif %}
+
+  <div class="section-heading observatory-rank-heading"><div><span class="eyebrow">Évolution mensuelle</span><h2>Le calendrier progresse-t-il ?</h2></div></div>
+  {% if monthly_trend %}
+  <div class="trend-grid">
+    <article><strong class="{% if monthly_trend.total > 0 %}is-up{% elif monthly_trend.total < 0 %}is-down{% endif %}">{{ '%+d'|format(monthly_trend.total) }}</strong><span>ventes actives</span></article>
+    <article><strong class="{% if monthly_trend.cities > 0 %}is-up{% elif monthly_trend.cities < 0 %}is-down{% endif %}">{{ '%+d'|format(monthly_trend.cities) }}</strong><span>villes couvertes</span></article>
+    <article><strong class="{% if monthly_trend.sources > 0 %}is-up{% elif monthly_trend.sources < 0 %}is-down{% endif %}">{{ '%+d'|format(monthly_trend.sources) }}</strong><span>sources actives</span></article>
+    <article class="trend-categories"><small>Catégories en mouvement</small>{% for name, count, change in rising_categories %}<a href="/observatoire/categorie/{{ name|slugify }}"><span>{{ name }}</span><strong>{{ count }} <em>{{ '%+d'|format(change) }}</em></strong></a>{% endfor %}</article>
+  </div>
+  <p class="monthly-method">Comparaison entre {{ monthly_trend.previous_month }} et {{ monthly_trend.current_month }}. Les chiffres portent sur les ventes actives, pas sur des ventes archivées.</p>
+  {% else %}
+  <article class="observatory-synthesis"><h3>Premier point de comparaison en cours</h3><p>Le suivi mensuel vient de commencer. Les évolutions apparaîtront dès qu’un deuxième mois sera disponible.</p></article>
+  {% endif %}
+
+  {% if monthly_snapshots %}
+  <div class="section-heading observatory-rank-heading"><div><span class="eyebrow">Suivi mensuel</span><h2>Photographies mensuelles du calendrier</h2><p class="section-subtitle">Uniquement des statistiques agrégées. Aucune vente terminée n’est archivée.</p></div></div>
+  <div class="monthly-links">
+    {% for snapshot in monthly_snapshots %}<a href="/observatoire/mois/{{ snapshot.month }}"><strong>{{ snapshot.month }}</strong><span>{{ snapshot.total }} ventes actives</span><em>Voir les chiffres →</em></a>{% endfor %}
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}

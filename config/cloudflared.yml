@@ -1,0 +1,9 @@
+tunnel: 9ec815cb-f171-4b5f-a926-45788cd59027
+credentials-file: /etc/cloudflared/9ec815cb-f171-4b5f-a926-45788cd59027.json
+
+ingress:
+  - hostname: encheresradar.fr
+    service: http://127.0.0.1:8010
+  - hostname: www.encheresradar.fr
+    service: http://127.0.0.1:8010
+  - service: http_status:404

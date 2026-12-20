@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block head %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ collection_jsonld|safe }}</script>{% endblock %}
+{% block content %}
+<section class="page-hero guides-index-hero"><div class="container"><span class="eyebrow">Ressources pratiques</span><h1>Bien préparer une vente aux enchères</h1><p>Des guides courts et concrets pour comprendre les frais, vérifier une annonce et maîtriser son budget.</p></div></section>
+<section class="page-section guides-index-content"><div class="container">
+  <div class="guides-intro"><div><span class="eyebrow">Avant d’enchérir</span><h2>Les bons réflexes pour préparer votre achat</h2></div><p>Enchères Radar ne vend aucun bien. Nous aidons à repérer les ventes et à préparer les bonnes questions avant de rejoindre le site officiel.</p></div>
+  <div class="guide-grid">{% for slug, guide in guides.items() %}<article class="guide-card">
+    <span class="guide-card-number">{{ '%02d'|format(loop.index) }}</span><div><small>{{ guide.reading_time }} de lecture</small><h2><a href="/guides/{{ slug }}">{{ guide.title }}</a></h2><p>{{ guide.description }}</p><a class="guide-card-link" href="/guides/{{ slug }}">Lire le guide →</a></div>
+  </article>{% endfor %}</div>
+  <div class="guides-search-cta"><div><span class="eyebrow">Prêt à explorer ?</span><h2>Consultez les prochaines ventes</h2><p>Filtrez par catégorie, région, format ou date, puis ouvrez la source officielle.</p></div><div class="guides-cta-actions"><a class="button button-secondary" href="/outils/calculateur-cout">Calculer mon budget</a><a class="button button-primary" href="/#ventes">Rechercher une vente</a></div></div>
+</div></section>
+{% endblock %}

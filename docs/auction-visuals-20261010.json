@@ -1,0 +1,88 @@
+{
+  "created": "2026-10-10",
+  "generator": "image_gen built-in",
+  "usage": "Images d’illustration générées ; ne représentent pas les ventes réelles.",
+  "selection": "auction.id % 2 ; paire : image originale ; impaire : variante v2",
+  "assets": [
+    {
+      "file": "app/static/images/categories/art-et-mobilier-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: An antique walnut chest of drawers, an elegant small table lamp, a ceramic vase and two framed abstract paintings in a calm French auction showroom. No armchair or sculpted bust. Three-quarter eye-level view.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/bijoux-et-montres-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: A delicate gold necklace and pearl earrings on dark green velvet beside one classic unbranded wristwatch, cream display plinths, refined close-up with believable jewelry construction.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/collections-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: A neatly arranged collection of vintage mechanical cameras, a small model sailboat and a few antique coins on a walnut display table. Paper items without legible writing. Eye-level close-up.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/chevaux-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: One healthy chestnut horse standing in profile in a neat stable courtyard, green wooden stable doors, cream stone walls and pale straw, anatomically natural legs and hooves, full horse visible.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/materiel-professionnel-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: A compact unbranded industrial forklift and a clean workshop bench with a bench drill in a cream-walled warehouse, orderly professional equipment, realistic mechanical geometry.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/vins-et-spiritueux-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: Three unbranded dark wine bottles with plain blank cream labels, one clear glass decanter and a wooden bottle case on a green-lined auction display table, restrained still life.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/vehicules-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: An unbranded cream-colored compact city car and a dark forest green motorcycle in an indoor vehicle auction showroom, full wheels and plausible proportions, three-quarter view. No sports coupe or van.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/militaria-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: Historic brass binoculars, a plain antique military compass, a folded olive canvas satchel and a weathered steel helmet on a walnut museum display table, restrained historical collection, no weapons or insignia.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/immobilier-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: A small French stone country house with green shutters and a terracotta roof, tidy courtyard and simple stone boundary wall, realistic architectural lines, three-quarter exterior view. No people.",
+      "dimensions": [
+        720,
+        720
+      ]
+    },
+    {
+      "file": "app/static/images/categories/ventes-publiques-v2.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: square category illustration for auction listing cards on Enchères Radar. Primary request: create one new generic category image, not a photograph of a real advertised sale. Style: photorealistic objects with a softly textured editorial finish, matching the established cohesive cream, forest green, muted terracotta and warm walnut palette. Square full-bleed composition, clear recognizable main subjects even as a narrow card crop, soft warm daylight, natural shadows, uncluttered scene with subtle architectural color blocks. No collage, no text, no logos, no watermark, no visible brand names, no identifiable people. Scene: A brass auction bell and a wooden auction gavel on a green felt desk beside a plain cream catalog with no writing, softly blurred rows of empty chairs in a French auction room, close-up.",
+      "dimensions": [
+        720,
+        720
+      ]
+    }
+  ]
+}

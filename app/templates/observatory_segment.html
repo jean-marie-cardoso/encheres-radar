@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block head %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ segment_jsonld|safe }}</script>{% endblock %}
+{% block content %}
+<section class="page-hero observatory-hero"><div class="container">
+  <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span><a href="/observatoire">Observatoire</a><span>›</span><span>{{ segment_label }}</span></nav>
+  <span class="eyebrow">Tendances par {{ segment_kind }}</span>
+  <h1>{{ page_heading }}</h1>
+  <p>{{ segment_summary }}</p>
+</div></section>
+
+<section class="page-section"><div class="container">
+  <div class="metric-grid observatory-metrics">
+    <a class="metric-link" href="{{ sales_url }}"><article class="metric-featured"><strong>{{ total }}</strong><span>ventes actives</span><small>Voir les ventes →</small></article></a>
+    <article><strong>{{ next_30 }}</strong><span>prévues sous 30 jours</span><small>Selon les dates publiées</small></article>
+    <article><strong>{{ source_count }}</strong><span>sources représentées</span><small>Liens officiels disponibles</small></article>
+  </div>
+
+  <article class="observatory-synthesis">
+    <span class="eyebrow">Synthèse automatique</span>
+    <h2>Ce que montrent les données actuelles</h2>
+    <p>{{ segment_summary }}</p>
+    <p>Cette synthèse est recalculée après chaque collecte. Elle décrit uniquement les ventes actives trouvées dans les sources connectées ; ce n'est pas une statistique officielle du marché.</p>
+  </article>
+
+  <div class="observatory-grid observatory-ranks segment-ranks">
+    <article class="rank-card"><span class="eyebrow">Répartition</span><h2>{{ primary_title }}</h2><ol>{% for item in primary_items %}<li><a href="{{ item.url }}"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></a></li>{% else %}<li>Aucune donnée disponible.</li>{% endfor %}</ol></article>
+    <article class="rank-card"><span class="eyebrow">Territoires</span><h2>Villes les plus représentées</h2><ol>{% for item in city_items %}<li><a href="/ville/{{ item.label|slugify }}"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></a></li>{% else %}<li>Aucune ville disponible.</li>{% endfor %}</ol></article>
+  </div>
+
+  <div class="section-heading observatory-rank-heading"><div><span class="eyebrow">Prochaines ventes</span><h2>Calendrier de la sélection</h2><p class="section-subtitle">Les premières ventes actives, classées par date.</p></div><a href="{{ sales_url }}">Voir toute la sélection →</a></div>
+  <div class="auction-list segment-auctions">
+    {% for auction in auctions %}{% include "partials/auction_card.html" %}{% else %}<div class="empty-state"><h2>Aucune vente active</h2><p>La page sera mise à jour automatiquement lors d'une prochaine collecte.</p></div>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% if local_dates %}
+<div class="local-dates">
+  <h3>Prochaines dates annoncées</h3>
+  <ul>
+    {% for item in local_dates %}<li><a href="{{ item.url }}">{{ item.title }}</a><br><span>{{ item.date }}</span></li>{% endfor %}
+  </ul>
+  <p>Ces dates proviennent des sources référencées. Vérifiez les horaires et conditions sur l’annonce officielle avant de vous déplacer.</p>
+</div>
+{% endif %}

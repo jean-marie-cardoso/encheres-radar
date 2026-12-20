@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero legal-hero"><div class="container"><span class="eyebrow">Données personnelles</span><h1>Politique de confidentialité</h1><p>Quelles données sont traitées, pourquoi, pendant combien de temps et comment exercer vos droits.</p></div></section>
+<section class="page-section"><div class="container privacy-layout"><article class="prose-card prose-long privacy-policy">
+  <div class="cookie-status"><span class="cookie-status-mark" aria-hidden="true">✓</span><div><strong>Collecte limitée au nécessaire</strong><p>Pas de compte public, pas de publicité ni de mesure d’audience actuellement. Les alertes email restent désactivées tant que l’adresse d’envoi n’est pas configurée.</p></div></div>
+  <p class="legal-updated">Dernière mise à jour : 14 septembre 2026</p>
+  <h2>Responsable du traitement</h2><p><strong>{{ settings.publisher_name }}</strong>, éditeur d’Enchères Radar. Les demandes relatives aux données personnelles passent par le formulaire privé situé au bas de cette page.</p>
+  <h2>Données traitées</h2>
+  <div class="privacy-table-wrap"><table class="privacy-table"><thead><tr><th>Données</th><th>But et base légale</th><th>Conservation</th></tr></thead><tbody>
+    <tr><td data-label="Données"><strong>Journaux techniques</strong><small>Adresse IP, date, page demandée et informations techniques.</small></td><td data-label="But et base légale">Sécurité et fonctionnement du site. Intérêt légitime de l’éditeur.</td><td data-label="Conservation">Rotation limitée à trois fichiers de 10 Mo par service. La durée réelle dépend du trafic.</td></tr>
+    <tr><td data-label="Données"><strong>Proposition d’une vente</strong><small>Nom, courriel du contact et informations factuelles de la vente.</small></td><td data-label="But et base légale">Vérifier et traiter la proposition. Intérêt légitime et démarche demandée par l’utilisateur.</td><td data-label="Conservation">12 mois maximum.</td></tr>
+    <tr><td data-label="Données"><strong>Correction ou retrait</strong><small>Courriel, lien concerné et explication.</small></td><td data-label="But et base légale">Répondre et maintenir un index exact. Intérêt légitime.</td><td data-label="Conservation">12 mois maximum.</td></tr>
+    <tr><td data-label="Données"><strong>Demande RGPD</strong><small>Courriel, type et contenu de la demande.</small></td><td data-label="But et base légale">Traiter vos droits et prouver la réponse. Obligation légale.</td><td data-label="Conservation">3 ans maximum.</td></tr>
+    <tr><td data-label="Données"><strong>Alerte email</strong><small>Adresse email et filtres choisis.</small></td><td data-label="But et base légale">Envoyer la sélection hebdomadaire demandée. Consentement confirmé par email.</td><td data-label="Conservation">Jusqu’au désabonnement. La suppression est immédiate depuis le lien fourni.</td></tr>
+    <tr><td data-label="Données"><strong>Informations publiques sur les ventes</strong><small>Titre neutre, date, ville, organisateur, catégorie, format et lien officiel.</small></td><td data-label="But et base légale">Faire fonctionner l’annuaire indépendant. Intérêt légitime.</td><td data-label="Conservation">Pendant la période utile. Les ventes terminées sont supprimées.</td></tr>
+  </tbody></table></div>
+  <h2>Données conservées dans votre navigateur</h2><p>La liste de favoris est enregistrée dans le stockage local du navigateur. Quand vous la consultez, les identifiants des ventes sont transmis au serveur pour charger leurs fiches, sans enregistrer votre sélection côté serveur. Le jeton d’administration reste dans le stockage de session et ne concerne pas la navigation publique. Le détail figure sur la page <a href="/cookies">Cookies</a>.</p>
+  <h2>Recherche autour de vous</h2><p>Le bouton « Autour de moi » demande votre autorisation au navigateur. Les coordonnées sont transmises à notre serveur uniquement pour trouver une commune proche, sans les enregistrer dans notre base de données. La recherche utilise ensuite le nom de cette commune, visible dans l’adresse de la page. Vous pouvez aussi saisir une ville sans autoriser la localisation.</p><p>Le bouton « Itinéraire » ouvre Google Maps uniquement à votre demande et transmet le lieu de destination. Ce service applique sa propre politique de confidentialité.</p>
+  <h2>Destinataires et prestataires</h2><p>Les données sont accessibles à l’éditeur lorsque leur traitement l’exige. OVHcloud héberge le serveur. Cloudflare protège et distribue le site. Les données ne sont pas vendues. Aucun outil publicitaire ou de mesure d’audience n’est actif aujourd’hui.</p>
+  <h2>Données issues de sources publiques</h2><p>Les informations minimales sur les ventes sont relevées sur les pages publiques des organisateurs et plateformes. Chaque fiche renvoie vers sa source. Une correction ou un retrait peut être demandé à tout moment.</p>
+  <h2>Fond de carte</h2><p>Le fond OpenStreetMap est chargé à l’ouverture de la vue Carte. Votre navigateur contacte alors ses serveurs pour afficher les zones consultées, avec son adresse IP et les informations techniques habituelles. Dans la carte, « Me localiser » demande votre autorisation au navigateur. Les coordonnées servent à centrer la carte et ne sont pas envoyées au serveur d’Enchères Radar. <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">Confidentialité OpenStreetMap</a>.</p>
+  <h2>Vos droits</h2><p>Selon votre situation, vous pouvez demander l’accès, la rectification, l’effacement, la limitation ou vous opposer au traitement. Vous pouvez aussi saisir la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">CNIL</a>.</p>
+  <section class="privacy-request-panel" id="exercer-mes-droits"><span class="eyebrow">Contact privé</span><h2>Exercer mes droits</h2>
+    {% if submitted %}<div class="success-box"><strong>Demande envoyée</strong><p>Elle est enregistrée dans l’administration privée. Une réponse sera envoyée à l’adresse indiquée.</p></div>
+    {% else %}
+      {% if errors %}<div class="form-errors" role="alert"><strong>À corriger :</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+      <form class="submission-form privacy-request-form" method="post" action="/confidentialite#exercer-mes-droits">
+        <input type="hidden" name="form_token" value="{{ form_token }}"><label class="honeypot" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label><span>Type de demande</span><select name="request_type" required><option value="">Choisir</option>{% for value, label in [('access','Accès'),('rectification','Rectification'),('deletion','Effacement'),('restriction','Limitation'),('opposition','Opposition'),('other','Autre demande')] %}<option value="{{ value }}"{% if values.get('request_type') == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label><span>Votre adresse courriel</span><input type="email" name="contact_email" maxlength="320" value="{{ values.get('contact_email','') }}" required autocomplete="email"></label>
+        <label><span>Votre demande</span><textarea name="details" rows="6" minlength="10" maxlength="4000" required>{{ values.get('details','') }}</textarea></label>
+        <label class="check-row"><input type="checkbox" name="privacy_notice" value="yes" required><span>J’ai lu les informations ci-dessus. Ces données servent uniquement à traiter ma demande.</span></label>
+        <button class="button button-primary" type="submit">Envoyer ma demande</button>
+      </form>
+    {% endif %}
+  </section>
+</article></div></section>
+{% endblock %}

@@ -1,0 +1,14 @@
+.git
+.env
+__pycache__
+.pytest_cache
+.packages
+.pip-bootstrap
+.venv
+*.pyc
+data/*.db
+preview
+logs
+run
+
+backups/

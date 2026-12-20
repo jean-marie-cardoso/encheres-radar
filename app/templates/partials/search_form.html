@@ -1,0 +1,31 @@
+{% set is_brocante = request.url.path.startswith('/brocantes') %}
+{% set advanced_open = filters.q or filters.type or filters.category or (filters.region and not local_landing|default(false)) or sort != 'date' or (filters.near and filters.radius != '50') %}
+<form class="search-panel search-panel-simple" action="{% if is_brocante %}/brocantes{% else %}/{% endif %}" method="get" role="search" aria-label="{% if is_brocante %}Filtrer les brocantes{% else %}Filtrer les ventes{% endif %}">
+  {% if filters.city %}<input type="hidden" name="city" value="{{ filters.city }}">{% endif %}
+  {% if filters.department %}<input type="hidden" name="department" value="{{ filters.department }}">{% endif %}
+  {% if filters.day %}<input type="hidden" name="day" value="{{ filters.day }}">{% endif %}
+  {% if filters.horizon %}<input type="hidden" name="horizon" value="{{ filters.horizon }}">{% endif %}
+  <nav class="search-mode-links" aria-label="Que recherchez-vous ?">
+    <a href="/"{% if not is_brocante %} aria-current="page"{% endif %}>Ventes aux enchères</a>
+    <a href="/brocantes"{% if is_brocante %} aria-current="page"{% endif %}>Brocantes et vide-greniers</a>
+  </nav>
+  <label class="search-place"><span>Ville ou code postal</span><input type="search" name="near" id="nearbyPlace" value="{{ filters.near }}" list="citySuggestions" maxlength="120" placeholder="{% if local_landing|default(false) or filters.region or filters.department or filters.city %}Rechercher autour d’une ville…{% else %}Ex. Lyon ou 69002{% endif %}" autocomplete="off" aria-describedby="nearbyHint"><datalist id="citySuggestions"></datalist></label>
+  <label class="search-date"><span>Quand ?</span><select name="date"><option value="">Toutes les dates</option><option value="today"{% if filters.date == 'today' %} selected{% endif %}>Aujourd’hui</option><option value="weekend"{% if filters.date == 'weekend' %} selected{% endif %}>Ce week-end</option>{% if not is_brocante %}<option value="1"{% if filters.date == '1' %} selected{% endif %}>Dans les 24 heures</option>{% endif %}{% for days in ['7','30','90'] %}<option value="{{ days }}"{% if filters.date == days %} selected{% endif %}>Dans les {{ days }} jours</option>{% endfor %}</select></label>
+  <button class="button button-primary search-submit" type="submit"><span data-search-label>Rechercher</span><span class="search-spinner" aria-hidden="true"></span></button>
+  <details class="search-advanced"{% if advanced_open %} open{% endif %}>
+    <summary>Plus de filtres{% if advanced_open %}<span class="search-advanced-active"> · sélection active</span>{% endif %}</summary>
+    <div class="search-advanced-fields">
+      <label class="search-keywords"><span>Mots-clés</span><input type="search" name="q" value="{{ filters.q }}" placeholder="{% if is_brocante %}Brocante, organisateur…{% else %}Véhicule, matériel, maison de ventes…{% endif %}"></label>
+      {% if is_brocante %}
+      <label><span>Type</span><select name="type"><option value="">Tous les événements</option>{% for value, label in brocante_type_labels.items() %}<option value="{{ value }}"{% if filters.type == value %} selected{% endif %}>{{ label }} ({{ type_counts.get(value, 0) }})</option>{% endfor %}</select></label>
+      {% else %}
+      <label><span>Catégorie</span><select name="category"><option value="">Toutes les catégories</option>{% for value, count in filter_categories %}<option value="{{ value }}"{% if filters.category == value %} selected{% endif %}>{{ value }} ({{ count }})</option>{% endfor %}</select></label>
+      <label><span>Format</span><select name="type"><option value="">Tous les formats</option>{% for value, label in mode_labels.items() %}<option value="{{ value }}"{% if filters.type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      {% endif %}
+      <label><span>Région</span><select name="region"><option value="">Toute la France</option>{% for value, count in (regions if is_brocante else filter_regions) %}<option value="{{ value }}"{% if filters.region == value %} selected{% endif %}>{{ value }} ({{ count }})</option>{% endfor %}</select></label>
+      <label><span>Rayon autour de la ville</span><select name="radius">{% for km in ['25','50','100'] %}<option value="{{ km }}"{% if filters.radius == km %} selected{% endif %}>{{ km }} km</option>{% endfor %}</select></label>
+      <label><span>Trier</span><select name="sort"><option value="newest"{% if sort == 'newest' %} selected{% endif %}>Ajouts récents</option><option value="distance"{% if sort == 'distance' %} selected{% endif %}{% if not (distances if is_brocante else distance_available) %} disabled{% endif %}>Les plus proches</option><option value="date"{% if sort == 'date' %} selected{% endif %}>Prochaines dates</option></select></label>
+    </div>
+  </details>
+  <p class="search-location-hint" id="nearbyHint">{% if filters.near %}Rayon de {{ filters.radius }} km à vol d’oiseau autour du centre-ville.{% elif local_landing|default(false) %}Recherche limitée à {{ local_landing.label }}.{% elif filters.department %}Un département est sélectionné. Utilisez « Tout effacer » pour élargir la recherche.{% elif filters.region %}Recherche limitée à {{ filters.region }}.{% elif filters.city %}Ville sélectionnée : {{ filters.city }}.{% else %}Saisissez une ville ou un code postal pour chercher dans un rayon de 50 km par défaut.{% endif %}</p>
+</form>

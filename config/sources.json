@@ -1,0 +1,1600 @@
+[
+  {
+    "key": "agrasc-official-sales",
+    "name": "AGRASC — ventes officielles",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "open_data",
+    "commercial_use_status": "unknown",
+    "url": "https://agrasc.gouv.fr/ventes-aux-encheres",
+    "item_selector": ".view-id-other_sales_list .card-vente-immo",
+    "max_pages": 1,
+    "date_expansion": "french_list",
+    "complete_snapshot": true,
+    "allow_empty_snapshot": true,
+    "delay_seconds": 2,
+    "respect_robots": true,
+    "default_duration_hours": 24,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Ventes publiques",
+      "house_name": "AGRASC",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": {
+        "selector": ".fr-card__title a",
+        "attr": "href"
+      },
+      "title": ".fr-card__title",
+      "start_at": {
+        "selector": ".fr-card__start > .fr-card__detail"
+      },
+      "city": {
+        "selector": ".fr-card__title",
+        "regex": "(?:à|a)\\s+([^()]+?)(?:\\s*\\(\\d{2,3}\\))?$"
+      },
+      "source_url": {
+        "selector": ".fr-card__title a",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Source publique officielle. Lecture limitée du calendrier, une fois par heure. Les dates multiples sont dépliées en ventes distinctes. Titre rendu neutre, aucune photo, description, liste de lots ou PDF conservé."
+  },
+  {
+    "key": "agrasc-official-real-estate",
+    "name": "AGRASC — ventes immobilières officielles",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "open_data",
+    "commercial_use_status": "unknown",
+    "url": "https://agrasc.gouv.fr/ventes-aux-encheres",
+    "item_selector": ".view-id-liste_ventes_immobilieres .card-vente-immo",
+    "max_pages": 1,
+    "date_expansion": "french_range",
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 2,
+    "respect_robots": true,
+    "defaults": {
+      "auction_type": "online",
+      "category": "Immobilier",
+      "house_name": "AGRASC",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": {
+        "selector": ".fr-card__title a",
+        "attr": "href"
+      },
+      "title": ".fr-card__title",
+      "start_at": {
+        "selector": ".fr-card__start > .fr-card__detail"
+      },
+      "city": {
+        "selector": ".fr-card__content > .fr-card__detail",
+        "regex": "^(.+?)\\s*\\("
+      },
+      "postal_code": {
+        "selector": ".fr-card__content > .fr-card__detail",
+        "regex": "\\(([^)]+)\\)"
+      },
+      "source_url": {
+        "selector": ".fr-card__title a",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Source publique officielle. Lecture limitée des ventes immobilières. Les plages de dates sont conservées comme début et fin. Aucune photo, description, mise à prix, catalogue, lot ou PDF conservé."
+  },
+  {
+    "key": "bodacc-official-auctions",
+    "name": "BODACC — annonces officielles de ventes",
+    "connector": "bodacc_auctions",
+    "enabled": true,
+    "rights_basis": "open_data",
+    "commercial_use_status": "allowed",
+    "url": "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records",
+    "lookback_days": 180,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": true,
+    "delay_seconds": 2,
+    "respect_robots": false,
+    "note": "API open data officielle sous Licence Ouverte 2.0. Seules les rares annonces identifiées comme ventes aux enchères avec une date future explicite sont référencées. Aucun texte d'annonce, lot, photo ou PDF n'est conservé."
+  },
+  {
+    "key": "dufreche-public-calendar",
+    "name": "DUFRECHE — calendrier public",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.dufreche.fr/fr/ventes",
+    "item_selector": "div.col-span-2.mb-6.block.rounded-lg",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 8,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "DUFRECHE",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "vin",
+        "category": "Vins et spiritueux"
+      },
+      {
+        "regex": "carte|philatel|numism|biblioth",
+        "category": "Collections"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": "a[href*='interencheres.com']",
+        "attr": "href"
+      },
+      "title": "h2",
+      "start_at": {
+        "parts": [
+          {
+            "selector": ".flex.flex-col > .mb-4"
+          },
+          {
+            "selector": ".flex.flex-col > .mb-2.flex"
+          }
+        ]
+      },
+      "address": {
+        "selector": ".flex.flex-col > .mb-4.flex"
+      },
+      "postal_code": {
+        "selector": ".flex.flex-col > .mb-4.flex",
+        "regex": "\\b(\\d{5})\\b"
+      },
+      "city": {
+        "selector": ".flex.flex-col > .mb-4.flex",
+        "regex": "\\b\\d{5}\\s+(.+)$"
+      },
+      "auction_type": {
+        "selector": "span.inline-flex"
+      },
+      "source_url": {
+        "selector": "a[href*='interencheres.com']",
+        "attr": "href",
+        "regex": "(\\d+)$",
+        "prefix": "#vente-",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier public et robots.txt autorisant l'exploration. Une seule lecture par heure. Conservation des seuls titre de travail, date, ville, format et lien; affichage avec titre neutralisé. Aucune photo, description, lot ou catalogue stocké."
+  },
+  {
+    "key": "ivoire-france-public-calendar",
+    "name": "IVOIRE France — prochaines ventes du groupe",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.ivoire-france.com/fr/acheter/196-prochaines_ventes/?r={page}",
+    "item_selector": ".auctionitem",
+    "exclude_title_regex": "expertise",
+    "max_pages": 3,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 8,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "timbre|philatel|swatch|pokemon|gaming|jouet|cinéma|cinema|biblioph|manuscrit",
+        "category": "Collections"
+      },
+      {
+        "regex": "montre|bijou|orfevr|argenter",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "militaria|arme|souvenir historique",
+        "category": "Militaria"
+      },
+      {
+        "regex": "automobil|pompe à essence",
+        "category": "Véhicules"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".txt > a[href*='auction-']",
+        "attr": "href"
+      },
+      "title": ".txt h3",
+      "start_at": ".txt .date",
+      "city": ".txt .mainplace",
+      "house_name": {
+        "parts": [
+          {
+            "selector": ".txt .mainplacei"
+          },
+          {
+            "selector": ".txt .mainplace"
+          }
+        ]
+      },
+      "source_url": {
+        "selector": ".txt > a[href*='auction-']",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier public des membres du groupe et robots.txt autorisant l'exploration. Trois pages maximum, une fois par heure. Les expertises sont exclues. Aucune photo, description, exposition, lot ou catalogue stocké."
+  },
+  {
+    "key": "etude-taquet-public-calendar",
+    "name": "Étude Taquet — calendrier public",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.etudetaquet.fr/",
+    "item_selector": "#ventes .vente",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 8,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Étude Taquet",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "bijou|or,",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "TSF|carte postale|jouet",
+        "category": "Collections"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "attr": "id"
+      },
+      "title": ".vente-titre",
+      "start_at": {
+        "parts": [
+          {
+            "selector": ".vente-date"
+          },
+          {
+            "selector": ".vente-description"
+          }
+        ]
+      },
+      "postal_code": {
+        "selector": ".vente-adresse",
+        "regex": "\\b(\\d{5})\\b"
+      },
+      "city": {
+        "selector": ".vente-adresse",
+        "regex": "\\b\\d{5}\\s+(Mantes la Jolie|Stains)\\b"
+      },
+      "source_url": {
+        "attr": "id",
+        "prefix": "#",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier public et robots.txt sans interdiction d'exploration. Lien vers l'ancre de la vente sur la page officielle. Une seule lecture par heure; aucune photo, description, lot ou catalogue stocké."
+  },
+  {
+    "key": "credit-municipal-nantes-public-calendar",
+    "name": "Crédit Municipal de Nantes — calendrier officiel",
+    "connector": "sectioned_html_dates",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://creditmunicipal-nantes.fr/produits/ventes-aux-encheres/",
+    "section_selector": "#page-content",
+    "heading_selector": "h3",
+    "item_selector": "li",
+    "city_map": {
+      "Agence de Nantes": "Nantes",
+      "Agence de Tours": "Tours",
+      "Agence d’Angers": "Angers",
+      "Agence de Rennes": "Noyal-Châtillon-sur-Seiche",
+      "Agence de Rouen": "Rouen"
+    },
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 8,
+    "defaults": {
+      "title": "Vente aux enchères du Crédit Municipal",
+      "auction_type": "hybrid",
+      "category": "Bijoux et montres",
+      "house_name": "Crédit Municipal de Nantes",
+      "country": "France"
+    },
+    "note": "Calendrier factuel d'un établissement public et robots.txt autorisant cette page. Une seule lecture par heure. Aucune photo, description, objet, lot ou catalogue stocké."
+  },
+  {
+    "key": "suduca-public-calendar",
+    "name": "SUDUCA — calendrier public",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.suduca.com/ventes/",
+    "item_selector": "article",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": true,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 8,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "SUDUCA",
+      "city": "Toulouse",
+      "postal_code": "31000",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "numism",
+        "category": "Collections"
+      },
+      {
+        "regex": "militaria",
+        "category": "Militaria"
+      },
+      {
+        "regex": "bijou|montre",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      },
+      {
+        "regex": "argenterie|arts de la table",
+        "category": "Art et mobilier"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": "a[href*='/calendar/']",
+        "attr": "href"
+      },
+      "title": ".entry_title",
+      "start_at": ".time",
+      "source_url": {
+        "selector": "a[href*='/calendar/']",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier public et robots.txt autorisant l'exploration. Une seule lecture par heure. Aucune photo, description, exposition, lot ou catalogue stocké.",
+    "empty_calendar_regex": "RECHERCHER:\\s+Ventes\\s+SUDUCA\\s+2 rue du Languedoc"
+  },
+  {
+    "key": "arqana-trot-public-calendar",
+    "name": "ARQANA Trot — calendrier public",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.arqana-trot.com/calendrier-des-ventes.html",
+    "item_selector": "#lesVentes .bloc_vente",
+    "date_expansion": "french_range",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 12,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Chevaux",
+      "house_name": "ARQANA Trot",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": {
+        "attr": "id"
+      },
+      "title": ".infos_vente h2",
+      "start_at": ".description_infos_vente",
+      "city": {
+        "selector": ".description_infos_vente",
+        "regex": ",\\s*([A-Za-zÀ-ÿ' -]+)$"
+      },
+      "auction_type": ".infos_vente h2",
+      "source_url": {
+        "attr": "id",
+        "prefix": "#",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier annuel public; robots.txt autorise cette page. Une seule lecture par heure; aucune photo, description, cheval, lot ou catalogue stocké."
+  },
+  {
+    "key": "arqana-public-calendar",
+    "name": "ARQANA — calendrier public",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.arqana.com/web/vente/catalogues_resultats.php",
+    "item_selector": ".bloc_vente",
+    "date_expansion": "french_range",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 12,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Chevaux",
+      "house_name": "ARQANA",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": {
+        "attr": "id"
+      },
+      "title": ".infos_vente h2",
+      "start_at": ".description_infos_vente",
+      "city": {
+        "selector": ".description_infos_vente",
+        "regex": "\\b(Deauville|Saint-Cloud|Auteuil)\\b"
+      },
+      "auction_type": ".infos_vente h2",
+      "source_url": {
+        "attr": "id",
+        "prefix": "#",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier annuel officiel et robots.txt autorisant cette page. Une seule lecture par heure; aucune photo, description, cheval, lot, pedigree ou catalogue stocké."
+  },
+  {
+    "key": "encheres-113-public-calendar",
+    "name": "Enchères 113 — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.encheres113.com/vente-aux-encheres-salle-des-ventes-vendargues-34/calendrier-ventes-encheres-113-montpellier.php",
+    "item_selector": "h2 + ul > li",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 5,
+    "defaults": {
+      "title": "Vente de véhicules et matériels",
+      "auction_type": "hybrid",
+      "category": "Véhicules",
+      "house_name": "Enchères 113",
+      "address": "390 rue des Portes Domitiennes",
+      "postal_code": "34740",
+      "city": "Vendargues",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": {
+        "regex": "(.+)"
+      },
+      "start_at": {
+        "regex": "(.+)",
+        "suffix": " 18:00"
+      },
+      "source_url": {
+        "regex": "(.+)",
+        "slugify": true,
+        "prefix": "#vente-",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de l'organisateur, limité à une page et une lecture par heure. Le site ne publie pas de robots.txt exploitable. Seules les dates, la ville, le format et le lien du calendrier sont conservés. Aucun véhicule, photo, descriptif, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "stock-encheres-public-calendar",
+    "name": "Stock Enchères — calendrier officiel",
+    "connector": "stock_encheres_calendar",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://stock-encheres.fr/",
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 5,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "online",
+      "category": "Matériel professionnel",
+      "house_name": "Stock Enchères",
+      "postal_code": "69700",
+      "city": "Givors",
+      "country": "France"
+    },
+    "note": "Calendrier officiel de l'organisateur et robots.txt autorisant la page. Seules les prochaines dates, le format, la ville et le lien officiel sont conservés. Aucun lot, photo, catalogue ou descriptif n'est copié."
+  },
+  {
+    "key": "only-encheres-public-calendar",
+    "name": "Only Enchères / 2C Partenaires — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://only-encheres.com/",
+    "item_selector": "#prochaines-ventes .auction-item, .modular--auctions .auction-item",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 5,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "category": "Véhicules",
+      "house_name": "Only Enchères / 2C Partenaires",
+      "postal_code": "38300",
+      "city": "Nivolas-Vermelle",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": ".auction-item--date",
+      "title": ".auction-item--tag",
+      "start_at": ".auction-item--date",
+      "auction_type": ".auction-item--description",
+      "source_url": {
+        "selector": ".auction-item--date",
+        "slugify": true,
+        "prefix": "?vente=",
+        "suffix": "#prochaines-ventes",
+        "absolute_url": true
+      }
+    },
+    "note": "Accueil officiel et robots.txt autorisant la page. Seules les deux prochaines dates, le format, la ville et le lien officiel sont conservés. Aucun lot, photo, catalogue ou descriptif n'est copié."
+  },
+  {
+    "key": "ave-public-calendar",
+    "name": "AVE — calendrier officiel",
+    "connector": "ave_calendar",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.ave.fr/",
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "source_url_date_policy": "ignore",
+    "delay_seconds": 5,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "online",
+      "house_name": "AVE",
+      "postal_code": "92500",
+      "city": "Rueil-Malmaison",
+      "country": "France"
+    },
+    "note": "Calendrier futur publié directement par AVE. AVE conserve parfois une ancienne date dans le slug, tandis que la date courante est confirmée dans le calendrier et la page officielle de la vente. Seules les dates, catégories générales, villes et liens officiels sont conservés. Aucun lot, photo, catalogue ou descriptif n'est copié."
+  },
+  {
+    "key": "credit-municipal-paris-public-calendar",
+    "name": "Crédit Municipal de Paris — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.creditmunicipal.fr/ventes-aux-encheres/catalogue-des-ventes/",
+    "item_selector": ".card.card--sale",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Crédit Municipal de Paris",
+      "address": "55 rue des Francs-Bourgeois",
+      "postal_code": "75004",
+      "city": "Paris",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "bijou|joailler|or\b",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "horlog|montre",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      },
+      {
+        "regex": "mode|luxe",
+        "category": "Art et mobilier"
+      },
+      {
+        "regex": "instrument|numism|livre",
+        "category": "Collections"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".card__presentation-right a[href*='/catalogue-des-ventes/']",
+        "attr": "href"
+      },
+      "title": ".card__title h2",
+      "start_at": {
+        "selector": "time.card__date",
+        "attr": "datetime"
+      },
+      "source_url": {
+        "selector": ".card__presentation-right a[href*='/catalogue-des-ventes/']",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel public de l'établissement; robots.txt autorise la page. Une seule lecture par heure. Seules les métadonnées factuelles de la vente et son lien officiel sont conservés. Aucun lot, photo, estimation, résultat, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "briscadieu-public-calendar",
+    "name": "Briscadieu Bordeaux — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.briscadieu-bordeaux.com/",
+    "item_selector": "div.calendrier.entry",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": true,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Briscadieu Bordeaux",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      },
+      {
+        "regex": "bijou|montre|argenter",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "numism|monnaie|timbre|livre",
+        "category": "Collections"
+      },
+      {
+        "regex": "tapis|mobilier|objet|tableau|peinture",
+        "category": "Art et mobilier"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "attr": "id"
+      },
+      "title": ".entry-title h2",
+      "start_at": ".bloc_vente_date",
+      "address": ".bloc_vente_lieu",
+      "postal_code": {
+        "selector": ".bloc_vente_lieu",
+        "regex": "\\b(\\d{5})\\b"
+      },
+      "city": {
+        "selector": ".bloc_vente_lieu",
+        "regex": "^\\s*([^,]+)"
+      },
+      "auction_type": {
+        "parts": [
+          {
+            "selector": ".bloc_vente_lieu",
+            "prefix": "En salle "
+          },
+          ".lien_online"
+        ]
+      },
+      "source_url": {
+        "selector": ".lien_info[href*='/vente/']",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison et robots.txt autorisant cette page. Une seule lecture par heure. Seuls titre de travail, date, ville, format et lien officiel sont lus; le titre affiché est neutralisé. Aucun lot, photo, description, estimation, catalogue ou PDF n'est copié.",
+    "empty_calendar_regex": "Calendrier de ventes\\s+Présentation de l['’]étude"
+  },
+  {
+    "key": "lyon-encheres-public-calendar",
+    "name": "Lyon Enchères — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.lyon-encheres.fr/",
+    "item_selector": ".auctionitem",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Lyon Enchères",
+      "postal_code": "69002",
+      "city": "Lyon",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "bijou|horlog|montre|mode",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "livre|numism|collection",
+        "category": "Collections"
+      },
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".txt > a",
+        "attr": "href"
+      },
+      "title": ".txt h3",
+      "start_at": ".txt .date",
+      "auction_type": ".txt .head",
+      "source_url": {
+        "selector": ".txt > a",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison; robots.txt autorise la page publique. Une seule lecture par heure. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "farran-montpellier-public-calendar",
+    "name": "Farran Montpellier — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.farran-encheres.com/fr/ventes/",
+    "item_selector": ".auctionitem",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Farran",
+      "postal_code": "34000",
+      "city": "Montpellier",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "bijou|horlog|montre|numism",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      },
+      {
+        "regex": "collection|livre",
+        "category": "Collections"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".txt > a",
+        "attr": "href"
+      },
+      "title": ".txt h3",
+      "start_at": ".txt .date",
+      "auction_type": ".txt .head",
+      "source_url": {
+        "selector": ".txt > a",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison; robots.txt autorise la page publique. Une seule lecture par heure. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "nice-encheres-public-calendar",
+    "name": "Nice Enchères — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://niceencheres.com/calendrier-ventes",
+    "item_selector": ".page_calendrier .calendrier.entry",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": true,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Nice Enchères",
+      "postal_code": "06000",
+      "city": "Nice",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "bijou|horlog|montre",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "collection|livre|numism|asie|asiatique",
+        "category": "Collections"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".entry-title a",
+        "attr": "href"
+      },
+      "title": ".entry-title h2",
+      "start_at": ".bloc_vente_date",
+      "auction_type": {
+        "parts": [
+          ".entry-title h2",
+          ".entry-content"
+        ]
+      },
+      "source_url": {
+        "selector": ".lien_info[href*='/vente/']",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison et robots.txt autorisant cette page. Une seule lecture par heure. Seuls le titre, la date, le format, la ville et le lien officiel sont conservés. Aucun lot, photo, description, catalogue ou PDF n'est copié.",
+    "empty_calendar_regex": "Prochaines ventes\\s+Nice Enchères\\s+15,\\s+rue Dante"
+  },
+  {
+    "key": "roanne-encheres-public-calendar",
+    "name": "Roanne Enchères — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.roannencheres.com/calendrier-ventes",
+    "item_selector": ".page_calendrier .calendrier.entry",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Roanne Enchères",
+      "postal_code": "42300",
+      "city": "Roanne",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "militaria|arme|souvenir militaire",
+        "category": "Militaria"
+      },
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      },
+      {
+        "regex": "brocante|collection|livre|numism",
+        "category": "Collections"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".entry-title a",
+        "attr": "href"
+      },
+      "title": ".entry-title h2",
+      "start_at": ".bloc_vente_date",
+      "auction_type": {
+        "parts": [
+          ".entry-title h2",
+          ".entry-content"
+        ]
+      },
+      "source_url": {
+        "selector": ".lien_info[href*='/vente/']",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison et robots.txt autorisant cette page. Une seule lecture par heure. Seuls le titre, la date, le format, la ville et le lien officiel sont conservés. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "credit-municipal-lille-public-calendar",
+    "name": "Crédit Municipal de Lille — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://credit-municipal-lille.fr/ventes-aux-encheres/",
+    "item_selector": ".elementor-heading-title",
+    "include_card_regex": "\\d{1,2}\\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\\s+\\d{4}\\s*-\\s*\\d",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 5,
+    "defaults": {
+      "title": "Vente aux enchères",
+      "auction_type": "online",
+      "category": "Ventes publiques",
+      "house_name": "Crédit Municipal de Lille",
+      "postal_code": "59000",
+      "city": "Lille",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": {
+        "regex": "(.+)",
+        "slugify": true
+      },
+      "start_at": {
+        "regex": "(.+)"
+      },
+      "source_url": {
+        "regex": "(.+)",
+        "slugify": true,
+        "prefix": "?seance=",
+        "suffix": "#calendrier",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de nouveau accessible, vérifié le 17 novembre 2026. Seules les dates des séances, le format annoncé, la ville et le lien officiel sont repris. Aucune photo ni liste de lots."
+  },
+  {
+    "key": "credit-municipal-marseille-public-calendar",
+    "name": "Crédit Municipal de Marseille — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://credit-municipal-marseille.fr/actualites/vente-aux-encheres/",
+    "item_selector": "h1.--page-title",
+    "include_card_regex": "\\d{1,2}\\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\\s+\\d{4}",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 5,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Crédit Municipal de Marseille",
+      "postal_code": "13001",
+      "city": "Marseille",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": {
+        "regex": "(.+)",
+        "slugify": true
+      },
+      "title": {
+        "regex": "(.+)"
+      },
+      "start_at": {
+        "regex": "(.+)",
+        "suffix": " 14:00"
+      },
+      "source_url": {
+        "regex": "(.+)",
+        "slugify": true,
+        "prefix": "#vente-",
+        "absolute_url": true
+      }
+    },
+    "note": "Annonce officielle de la prochaine vente; robots.txt autorise la page. Une seule lecture par heure. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "gauducheau-rennes-public-calendar",
+    "name": "SCP Gauducheau Jézéquel Rennes — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.mesventesauxencheres.fr/ventes-a-venir/",
+    "item_selector": "a.sale-card",
+    "assume_future_year": true,
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 5,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Matériel professionnel",
+      "house_name": "SCP Gauducheau Jézéquel",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "véhicule|moto|automobile",
+        "category": "Véhicules"
+      },
+      {
+        "regex": "informatique|ordinateur|serveur|téléphonie|téléphone",
+        "category": "Informatique"
+      },
+      {
+        "regex": "mobilier|bureau",
+        "category": "Art et mobilier"
+      },
+      {
+        "regex": "manutention|emballage|poêle|insert|outillage|stock",
+        "category": "Matériel professionnel"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "attr": "href"
+      },
+      "title": ".sale-description__title",
+      "start_at": ".sale-description__date",
+      "address": ".sale-description__address",
+      "postal_code": {
+        "selector": ".sale-description__address",
+        "regex": "\\((\\d{5})\\)"
+      },
+      "city": {
+        "selector": ".sale-description__address",
+        "regex": "-\\s*([^()]+)"
+      },
+      "source_url": {
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel du commissaire de justice; robots.txt autorise la page. Une seule lecture par heure. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "credit-municipal-strasbourg-public-calendar",
+    "name": "Crédit Municipal de Strasbourg — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.credit-municipal-strasbourg.fr/informations-diverses",
+    "item_selector": ".elementor-element-d0990e0 p",
+    "include_card_regex": "\\d{1,2}(?:\\s+et\\s+\\d{1,2})?\\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\\s+\\d{4}",
+    "date_expansion": "french_list",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 10,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "title": "Vente de bijoux et objets d'art",
+      "auction_type": "physical",
+      "category": "Bijoux et montres",
+      "house_name": "Crédit Municipal de Strasbourg",
+      "postal_code": "67000",
+      "city": "Strasbourg",
+      "country": "France"
+    },
+    "fields": {
+      "external_id": {
+        "regex": "(.+)",
+        "slugify": true
+      },
+      "start_at": {
+        "regex": "(.+)"
+      },
+      "source_url": {
+        "regex": "(.+)",
+        "slugify": true,
+        "prefix": "#vente-",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de l'établissement; robots.txt demande un délai de dix secondes. Seules les dates et le lien officiel sont conservés. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "aisne-soissons-public-calendar",
+    "name": "Aisne Enchères Soissons — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.aisne-encheres.com/ventes-futures",
+    "item_selector": "div.calendrier.entry",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Aisne Enchères",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "bijou|horlog|montre",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "timbre|carte postale|numism|collection|livre",
+        "category": "Collections"
+      },
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "attr": "id"
+      },
+      "title": ".entry-title h2",
+      "start_at": ".bloc_vente_date",
+      "address": ".bloc_vente_lieu",
+      "postal_code": {
+        "selector": ".bloc_vente_lieu",
+        "regex": "\\b(\\d{5})\\b"
+      },
+      "city": {
+        "selector": ".bloc_vente_lieu",
+        "regex": "\\b(Soissons)\\b"
+      },
+      "auction_type": {
+        "parts": [
+          {
+            "selector": ".bloc_vente_lieu",
+            "prefix": "En salle "
+          },
+          {
+            "selector": ".linkExtern img",
+            "attr": "alt"
+          }
+        ]
+      },
+      "source_url": {
+        "selector": ".lien_info",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison; robots.txt autorise la page. Une seule lecture par heure. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "metz-public-calendar",
+    "name": "Hôtel des Ventes de Metz — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.hoteldesventesdemetz.fr/index.php?page=acheter",
+    "item_selector": ".pseudo_card > .row",
+    "exclude_card_regex": "expertise",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Hôtel des Ventes de Metz",
+      "postal_code": "57000",
+      "city": "Metz",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "bijou|horlog|montre|mode",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "livre|gravure|papier|monnaie|collection",
+        "category": "Collections"
+      },
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".card_title_liste",
+        "slugify": true
+      },
+      "title": ".description_vente",
+      "start_at": ".card_title_liste",
+      "auction_type": {
+        "parts": [
+          ".card_title_liste",
+          ".description_vente"
+        ]
+      },
+      "source_url": {
+        "selector": ".card_title_liste",
+        "slugify": true,
+        "prefix": "#vente-",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison; robots.txt autorise la page. Une seule lecture par heure. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "caen-public-calendar",
+    "name": "Caen Enchères — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.caen-encheres.fr/ventes-a-venir/",
+    "item_selector": ".listing-item",
+    "include_card_regex": "Hôtel des ventes de Caen",
+    "assume_future_year": true,
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 4,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Caen Enchères",
+      "postal_code": "14000",
+      "city": "Caen",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "cheval",
+        "category": "Chevaux"
+      },
+      {
+        "regex": "licence|matériel",
+        "category": "Matériel professionnel"
+      },
+      {
+        "regex": "bijou|horlog|montre",
+        "category": "Bijoux et montres"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".listing-item-img",
+        "attr": "href"
+      },
+      "title": ".is-title",
+      "start_at": {
+        "parts": [
+          {
+            "selector": ".is-text",
+            "regex": "-\\s*\\w+\\s+(\\d{1,2})\\s*-"
+          },
+          {
+            "selector": ".is-text span"
+          },
+          {
+            "selector": ".is-text",
+            "regex": "-\\s*(\\d{1,2}:\\d{2})"
+          }
+        ]
+      },
+      "source_url": {
+        "selector": ".listing-item-img",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison; robots.txt autorise la page. Seules les ventes dont le lieu Caen est explicitement publié sont reprises. Aucun lot, photo, description, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "graves-public-calendar",
+    "name": "Hôtel des Ventes des Graves — calendrier officiel",
+    "connector": "graves_calendar",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.ventes-encheres.com/",
+    "use_calendar_url_for_source_link": true,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 5,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "category": "Ventes publiques",
+      "house_name": "Hôtel des Ventes des Graves",
+      "postal_code": "33640",
+      "city": "Portets",
+      "country": "France"
+    },
+    "note": "Calendrier officiel et robots.txt autorisant l'accueil public. Le site recycle d'anciens slugs datés : les fiches renvoient donc vers le calendrier officiel courant avec un identifiant de vente. Seuls la date, le format, la catégorie générale, la ville et le lien officiel sont conservés. Aucun lot, photo, catalogue ou descriptif n'est copié. Une seule lecture par heure."
+  },
+  {
+    "key": "rudi-corse-public-calendar",
+    "name": "KALLIJURIS Rudi Corse — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.rudi-enchere.com/vente-aux-encheres-huissier/ventes-encheres.php",
+    "encoding": "iso-8859-1",
+    "item_selector": "table.tab_liste_ventes",
+    "exclude_card_regex": "REPORT[EÉ]E?\\s+[AÀ]\\s+UNE\\s+DATE\\s+ULT[EÉ]RIEURE",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Matériel professionnel",
+      "house_name": "SAS KALLIJURIS Roberto Rudi",
+      "region": "Corse",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "vehicule|voiture|automobile|moto",
+        "category": "Véhicules"
+      },
+      {
+        "regex": "informatique|ordinateur|serveur",
+        "category": "Informatique"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": "a[href*='detail-ventes-encheres.php?id_vente='], a[href*='print_vente.php?id=']",
+        "attr": "href",
+        "regex": "(?:id_vente=|id=)(\\d+)"
+      },
+      "title": ".fond_entete_tab td:first-of-type strong",
+      "start_at": ".fond_entete_tab td:nth-of-type(2) strong",
+      "postal_code": {
+        "regex": "\\((\\d{5})\\)"
+      },
+      "city": {
+        "regex": "à\\s+([A-ZÀ-ÖØ-Ý][A-ZÀ-ÖØ-Ý'\\- ]+)\\s+\\(\\d{5}\\)"
+      },
+      "source_url": {
+        "selector": "a[href*='detail-ventes-encheres.php?id_vente='], a[href*='print_vente.php?id=']",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel du commissaire de justice en Corse; robots.txt autorise cette page. Une seule lecture par heure. Seuls date, ville, catégorie générale et lien officiel sont conservés. Aucun lot, texte descriptif, photo, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "rouillac-public-calendar",
+    "name": "Rouillac — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.rouillac.com/fr/ventes/8-ventes_venir/",
+    "item_selector": ".auctiongriditem",
+    "exclude_title_regex": "^\\s*(?:exposition|expertise|estimation)\\b",
+    "max_pages": 1,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": false,
+    "delay_seconds": 3,
+    "respect_robots": true,
+    "default_duration_hours": 6,
+    "defaults": {
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "house_name": "Rouillac",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "vin|spiritueux",
+        "category": "Vins et spiritueux"
+      },
+      {
+        "regex": "camion|automobile|vehicule",
+        "category": "Véhicules"
+      },
+      {
+        "regex": "bijou|montre|joailler",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "livre|manuscrit|collection",
+        "category": "Collections"
+      }
+    ],
+    "fields": {
+      "external_id": {
+        "selector": ".tit a[href*='/fr/auction-'], .titliv a[href*='/fr/auction-']",
+        "attr": "href",
+        "regex": "auction-(\\d+)"
+      },
+      "title": ".tit a, .titliv a",
+      "start_at": {
+        "selector": ".dat a",
+        "regex": "(\\d{1,2}\\s+[A-Za-zÀ-ÿ]+\\s+\\d{4}\\s+à\\s+\\d{1,2}h(?:\\d{1,2})?)"
+      },
+      "city": {
+        "selector": ".dat a",
+        "regex": "\\s+-\\s+(?!(?:Online|Live)\\b)(.+)$"
+      },
+      "auction_type": ".dat a",
+      "source_url": {
+        "selector": ".tit a[href*='/fr/auction-'], .titliv a[href*='/fr/auction-']",
+        "attr": "href",
+        "absolute_url": true
+      }
+    },
+    "note": "Calendrier officiel de la maison Rouillac; robots.txt autorise l'exploration. Une seule lecture par heure. Seuls titre de travail, date, ville, format, catégorie générale et lien officiel sont lus; le titre affiché est neutralisé. Aucun lot, photo, description, estimation, catalogue ou PDF n'est copié."
+  },
+  {
+    "key": "vpauto-public-calendar",
+    "name": "VPauto — calendrier officiel",
+    "connector": "vpauto_calendar",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.vpauto.fr/",
+    "respect_robots": true,
+    "delay_seconds": 5,
+    "max_calendar_sales": 8,
+    "complete_snapshot": false,
+    "allow_empty_snapshot": false,
+    "note": "Calendrier public de séances de véhicules. Au maximum huit séances vérifiées par passage : date complète contrôlée sur la page officielle. Métadonnées factuelles uniquement : date, ville, format, catégorie, organisateur et lien. Aucun véhicule individuel, prix, photographie ou catalogue conservé. Mentions légales et CGV vérifiées le 6 septembre 2026, sans accord commercial présumé."
+  },
+  {
+    "key": "occitanes-public-calendar",
+    "name": "Enchères Occitanes — calendrier officiel",
+    "connector": "html_cards",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.encheres-occitanes.fr/liste-des-ventes-futures/",
+    "respect_robots": true,
+    "delay_seconds": 4,
+    "max_pages": 1,
+    "default_duration_hours": 6,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": true,
+    "item_selector": "div.elementor.type-ventes",
+    "fields": {
+      "title": "h2 a",
+      "source_url": {
+        "selector": "h2 a",
+        "attr": "href",
+        "absolute_url": true
+      },
+      "external_id": {
+        "attr": "class",
+        "regex": "post-(\\d+)"
+      },
+      "start_at": {
+        "selector": ".elementor-icon-box-wrapper:has(.fa-clock) .elementor-icon-box-description",
+        "regex": "(\\d{2}/\\d{2}/\\d{4})\\s*-\\s*(\\d{2}:\\d{2})",
+        "group": 0
+      },
+      "postal_code": {
+        "selector": ".elementor-icon-box-wrapper:has(.fa-map-marker-alt) .elementor-icon-box-description",
+        "regex": "\\b(\\d{5})\\b"
+      },
+      "city": {
+        "selector": ".elementor-icon-box-wrapper:has(.fa-map-marker-alt) .elementor-icon-box-description",
+        "regex": "\\b\\d{5}\\s+(.+)$"
+      }
+    },
+    "defaults": {
+      "house_name": "Enchères Occitanes — Marylou Combalier",
+      "auction_type": "physical",
+      "category": "Art et mobilier",
+      "region": "Occitanie",
+      "country": "France"
+    },
+    "category_rules": [
+      {
+        "regex": "bijoux|montres",
+        "category": "Bijoux et montres"
+      },
+      {
+        "regex": "vins|spiritueux",
+        "category": "Vins et spiritueux"
+      },
+      {
+        "regex": "vehicules|véhicules|automobiles",
+        "category": "Véhicules"
+      }
+    ],
+    "note": "Calendrier officiel des prochaines ventes. Une page par passage ; date, ville, format, catégorie et lien officiel uniquement. Aucun lot, photographie, descriptif, résultat ou catalogue conservé. Mentions légales et CGV vérifiées le 6 septembre 2026, sans accord commercial présumé.",
+    "empty_calendar_regex": "Pas de vente à venir pour l['’]instant\\."
+  },
+  {
+    "key": "idfacto-professional-calendar",
+    "name": "ID FACTO — calendrier professionnel",
+    "connector": "idfacto_professional",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://www.idfacto-encheres.fr/",
+    "respect_robots": true,
+    "delay_seconds": 5,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": true,
+    "note": "Calendrier public professionnel, consulté le 14 septembre 2026. Métadonnées minimales des séances de matériel et informatique uniquement ; les ventes d’art et de véhicules seuls sont exclues. Le lien pointe vers la carte du calendrier officiel. Aucun catalogue, lot, photographie ou PDF téléchargé. Robots.txt autorise cette page ; aucun accord ni droit commercial présumé. Une lecture par heure."
+  },
+  {
+    "key": "arras-judicial-calendar",
+    "name": "Barreau d’Arras — ventes immobilières",
+    "connector": "arras_judicial",
+    "enabled": true,
+    "rights_basis": "public_metadata",
+    "commercial_use_status": "unknown",
+    "url": "https://avocatsarras.com/adjudications/",
+    "respect_robots": true,
+    "delay_seconds": 10,
+    "complete_snapshot": true,
+    "allow_empty_snapshot": true,
+    "note": "Calendrier public du Barreau d’Arras, mentions légales consultées le 14 septembre 2026. Dates d’audiences, ville et lien de l’avis officiel uniquement. La ville indique le lieu de la vente ; le titre précise la commune du bien lorsqu’elle est annoncée. Aucun descriptif, prix, photographie ou PDF téléchargé. Robots.txt et délai de dix secondes respectés. Aucun accord ni droit commercial présumé. Une lecture par heure."
+  }
+]

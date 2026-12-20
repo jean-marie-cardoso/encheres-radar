@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">Maisons de ventes</span><h1>Proposer une vente gratuitement</h1><p>Envoyez uniquement les informations factuelles de la vente et son lien officiel. Aucun lot, catalogue, PDF, photographie ou description complète ne sera copié.</p></div></section>
+<section class="page-section"><div class="container prose-layout">
+  <div class="panel-card">
+    {% if submitted %}
+    <div class="callout"><strong>Proposition reçue.</strong><p>La vente sera vérifiée avant publication. L’ajout est gratuit et le résultat renverra vers votre lien officiel.</p></div>
+    {% else %}
+    {% if errors %}<div class="warning-box" role="alert"><strong>Formulaire incomplet</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+    <form class="submission-form" method="post" action="/proposer-une-vente">
+      <input type="hidden" name="form_token" value="{{ form_token }}">
+      <div class="form-grid">
+        <label><span>Organisateur</span><input name="organizer" maxlength="240" required value="{{ values.get('organizer', '') }}"></label>
+        <label><span>Nom du contact</span><input name="contact_name" maxlength="240" required value="{{ values.get('contact_name', '') }}"></label>
+        <label><span>Courriel professionnel</span><input type="email" name="contact_email" maxlength="320" required value="{{ values.get('contact_email', '') }}"></label>
+        <label><span>Titre neutre de la vente</span><input name="title" maxlength="500" required value="{{ values.get('title', '') }}"></label>
+        <label><span>Date et heure</span><input type="datetime-local" name="start_at_text" required value="{{ values.get('start_at_text', '') }}"></label>
+        <label><span>Ville et département</span><input name="city" maxlength="160" required placeholder="Lyon (69)" value="{{ values.get('city', '') }}"></label>
+        <label><span>Catégorie</span><input name="category" maxlength="120" required placeholder="Véhicules, art, matériel…" value="{{ values.get('category', '') }}"></label>
+        <label><span>Format</span><select name="auction_type" required><option value="">Choisir</option>{% for value, label in mode_labels.items() %}<option value="{{ value }}" {% if values.get('auction_type') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label class="form-wide"><span>Lien officiel de la vente</span><input type="url" name="source_url" maxlength="1500" required placeholder="https://" value="{{ values.get('source_url', '') }}"></label>
+        <label class="honeypot" aria-hidden="true"><span>Site web</span><input name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <label class="check-row"><input type="checkbox" name="accept_rules" value="yes" required> <span>Je confirme que ce lien est officiel et que les informations transmises sont exactes.</span></label>
+      <button class="button button-primary" type="submit">Envoyer la proposition</button>
+    </form>
+    {% endif %}
+  </div>
+  <aside class="sidebar"><div class="sidebar-card"><span class="eyebrow">Publication</span><h2>Ce qui sera affiché</h2><p>Titre, date, ville, organisateur, catégorie, format et lien source. La fiche reste un repère, jamais un catalogue.</p></div><div class="sidebar-card"><h2>La source reste centrale</h2><p>L’inscription, les conditions, les lots, les photos, les enchères et le paiement restent exclusivement sur le site d’origine.</p></div></aside>
+</div></section>
+{% endblock %}

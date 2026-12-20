@@ -1,0 +1,37 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.packages/
+.pip-bootstrap/
+data/*.db
+data/*.db-*
+preview/
+logs/
+run/
+
+backups/
+
+data/*.lock
+
+# Secrets, données privées et fichiers temporaires
+.env.*
+!.env.example
+.DS_Store
+._*
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+*.bak*
+.deploy*/
+
+# La base et les exports locaux ne sont pas du code source.
+data/*
+!data/.gitkeep

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero directory-hero"><div class="container">
+  <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span><a href="/observatoire">Observatoire</a><span>›</span><span>{{ title }}</span></nav>
+  <span class="eyebrow">Explorer le territoire</span>
+  <h1>{{ title }}</h1>
+  <p>{{ intro }}</p>
+</div></section>
+<section class="page-section"><div class="container">
+  <div class="directory-heading"><div><span class="eyebrow">{{ entries|length }} {{ item_kind_plural }}</span><h2>Choisir une {{ item_kind }}</h2></div><a href="/observatoire">Retour à l’observatoire →</a></div>
+  <div class="directory-grid">
+    {% for name, count in entries %}
+    <a class="directory-item" href="/{{ item_kind }}/{{ name|slugify }}">
+      <span>{{ name }}</span><strong>{{ count }}</strong><small>vente{% if count != 1 %}s{% endif %} →</small>
+    </a>
+    {% else %}
+    <div class="empty-state"><h2>Aucune donnée disponible</h2></div>
+    {% endfor %}
+  </div>
+</div></section>
+{% endblock %}

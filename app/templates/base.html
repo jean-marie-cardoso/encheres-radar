@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title or site_name }}</title>
+  <link rel="stylesheet" href="{{ stylesheet_url }}">
+  <meta name="description" content="{{ meta_description or settings.site_description }}">
+  {% if noindex %}<meta name="robots" content="noindex,nofollow">{% else %}<meta name="robots" content="index,follow,max-image-preview:large">{% endif %}
+  {% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:title" content="{{ page_title or site_name }}">
+  <meta property="og:description" content="{{ meta_description or settings.site_description }}">
+  <meta property="og:type" content="website">
+  {% if canonical %}<meta property="og:url" content="{{ canonical }}">{% endif %}
+  <meta property="og:image" content="{{ settings.base_url }}/static/social-card.png?v=20260827">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Enchères Radar — les ventes aux enchères réunies au même endroit">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ settings.base_url }}/static/social-card.png?v=20260827">
+  <meta name="theme-color" content="#10251f">
+  <link rel="icon" href="{{ url_for('static', path='/logo-mark.svg') }}?v=20260821-logo-officiel" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', path='/apple-touch-icon.png') }}?v=20260821-logo-officiel">
+  <link rel="alternate" type="application/rss+xml" title="Ventes à venir" href="/rss.xml">
+  {% if settings.cmp_script_url %}<script nonce="{{ csp_nonce }}" async src="{{ settings.cmp_script_url }}"></script>{% endif %}
+  {% if ads_enabled %}
+  <script nonce="{{ csp_nonce }}" async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ settings.adsense_client }}"></script>
+  {% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Accueil {{ site_name }}">
+        <span class="brand-mark" aria-hidden="true"><img src="{{ url_for('static', path='/logo-mark.svg') }}?v=20260821-logo-officiel" alt="" width="42" height="42"></span>
+        <span><strong>{{ site_name }}</strong><small>Le moteur des ventes publiques</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav id="main-nav" class="main-nav" aria-label="Navigation principale">
+        <a href="/">Enchères</a>
+        <a href="/brocantes">Brocantes</a>
+        <a href="/observatoire">Observatoire</a>
+        <a href="/guides">Guides</a>
+        <a href="/sources">Sources</a>
+        <a href="/proposer-une-vente">Proposer une vente</a>
+        <a href="/signaler-une-vente">Corriger ou retirer une vente</a>
+        <button class="nav-favorites" type="button" data-favorites-nav>Favoris <span data-favorite-count>0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand brand-footer" href="/">
+          <span class="brand-mark" aria-hidden="true"><img src="{{ url_for('static', path='/logo-mark.svg') }}?v=20260821-logo-officiel" alt="" width="42" height="42"></span>
+          <span><strong>{{ site_name }}</strong><small>{{ settings.site_tagline }}</small></span>
+        </a>
+        <p class="footer-note">Moteur de recherche indépendant. Il référence les ventes et renvoie toujours vers les organisateurs et plateformes d’origine.</p>
+      </div>
+      <div>
+        <h2>Explorer</h2>
+        <a href="/observatoire">Tendances des ventes</a>
+        <a href="/brocantes">Brocantes et vide-greniers</a>
+        <a href="/sources">Sources et transparence</a>
+        <a href="/proposer-une-vente">Proposer une vente</a>
+        <a href="/kit-partenaires">Kit partenaires</a>
+        <a href="/alertes-email">Alertes email</a>
+        <a href="/rss.xml">Flux RSS</a>
+      </div>
+      <div>
+        <h2>Comprendre</h2>
+        <a href="/guides">Tous les guides</a>
+        <a href="/outils/calculateur-cout">Calculateur du coût total</a>
+        <a href="/guides/acheter-aux-encheres">Bien acheter aux enchères</a>
+        <a href="/guides/frais-et-conditions">Frais et conditions</a>
+      </div>
+      <div>
+        <h2>Informations</h2>
+        <a href="/mentions-legales">Mentions légales</a>
+        <a href="/confidentialite">Confidentialité</a>
+        <a href="/cookies">Cookies</a>
+        <a href="/signaler-une-vente">Correction ou retrait</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© {{ current_year }} {{ site_name }}</span>
+      <span>Données actualisées automatiquement, sous réserve des sources.</span>
+    </div>
+  </footer>
+  <div class="interaction-notice" role="status" aria-live="polite" aria-atomic="true" id="interactionNotice"></div>
+  <script nonce="{{ csp_nonce }}" src="{{ url_for('static', path='/js/app.js') }}?v=20261028-mobile-map" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero"><div class="container">
+  <span class="eyebrow">Votre sélection</span>
+  <h1>Vos ventes favorites</h1>
+  <p>Toutes vos ventes enregistrées sur cet appareil, sans tenir compte des filtres ni de la pagination.</p>
+  <a href="/" class="button button-secondary">Explorer les ventes</a>
+</div></section>
+<section class="results-section"><div class="container" data-favorites-page>
+  <p data-favorites-status role="status" aria-live="polite">Chargement de votre sélection…</p>
+  <button class="button button-secondary" type="button" data-favorites-retry hidden>Réessayer</button>
+  <button class="button button-secondary" type="button" data-favorites-clean hidden>Retirer les ventes indisponibles de mes favoris</button>
+  <div class="auction-list favorites-grid" data-favorites-list aria-busy="true"></div>
+  <noscript><p>Activez JavaScript pour consulter les favoris enregistrés dans ce navigateur.</p></noscript>
+</div></section>
+{% endblock %}

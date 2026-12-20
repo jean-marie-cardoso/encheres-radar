@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block head %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ event_jsonld|safe }}</script>{% endblock %}
+{% block content %}
+<section class="detail-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Ventes</a><span>›</span><a href="/categorie/{{ auction.category|slugify }}">{{ auction.category }}</a><span>›</span><span>{{ auction.title }}</span></nav>
+    <div class="detail-heading">
+      <div>
+        <div class="card-meta"><span class="mode mode-{{ auction.auction_type }}">{{ mode_labels.get(auction.auction_type, 'Vente') }}</span><span class="status-badge status-{{ auction.status }}">{{ status_labels.get(auction.status, auction.status) }}</span></div>
+        <h1>{{ auction.title }}</h1>
+        <p>Fiche de repérage. Consultez les informations complètes et les conditions sur le site officiel de la source.</p>
+      </div>
+      <div class="date-panel"><small>{{ date_label(auction) }}</small><strong>{{ auction.start_at|sale_date(auction.start_time_known) }}</strong>{% if auction.end_at and not auction.end_is_estimated and auction.date_role != 'closing' %}<span>Fin : {{ auction.end_at|sale_date(auction.end_time_known) }}</span>{% endif %}<small>Vérifiez l’horaire sur l’annonce officielle.</small></div>
+    </div>
+    <div class="detail-actions">
+      <a class="button button-primary" href="/calendrier/encheres/{{ auction.id }}.ics">Ajouter au calendrier</a>
+      <button class="button button-secondary" type="button" data-share-url="{{ canonical }}" data-share-title="{{ auction.title }}">Partager</button>
+      {% if itinerary_url %}<a class="button button-secondary" href="{{ itinerary_url }}" target="_blank" rel="noopener noreferrer">Itinéraire{% if not auction.venue_name %} vers la ville{% endif %}</a>{% endif %}
+      {% if last_verified_at %}<small>Sources vérifiées le {{ last_verified_at|datetime_fr }}</small>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="detail-content">
+  <div class="container content-layout detail-layout">
+    <div>
+      <div class="info-grid">
+        <div><small>Format</small><strong>{{ mode_labels.get(auction.auction_type, 'Vente') }}</strong></div>
+        <div><small>Lieu</small><strong>{{ auction.city or 'À confirmer' }}</strong><span>{{ auction.region }}</span></div>
+        <div><small>Organisateur</small><strong>{% if organizer_url %}<a href="{{ organizer_url }}" target="_blank" rel="noopener noreferrer">{{ auction.house_name }}</a>{% else %}{{ auction.house_name or 'Voir la source' }}{% endif %}</strong></div>
+        <div><small>Catégorie</small><strong>{{ auction.category }}</strong></div>
+      </div>
+      <article class="prose-card">
+        <h2>Informations pratiques</h2>
+        <p>Seules des informations factuelles minimales sont affichées. Aucun lot, catalogue, PDF, photographie ou description complète n’est recopié.</p>
+        <p>Les conditions, frais, garanties, visites, inscriptions et horaires publiés par l’organisateur font foi.</p>
+      </article>
+      {% set slot = settings.adsense_slot_detail %}{% set label = 'Publicité dans la fiche' %}{% include 'partials/ad_slot.html' %}
+      <article class="prose-card">
+        <h2>Où consulter et participer ?</h2>
+        <div class="source-list">
+          {% for listing in auction.listings if listing.is_active %}
+          <div>
+            <span><strong>{{ listing.source_name }}</strong><small>Dernière vérification : {{ listing.last_seen_at|datetime_fr }}</small></span>
+            <a class="button button-primary" href="{{ listing.source_url }}" target="_blank" rel="noopener noreferrer nofollow">Ouvrir la source officielle</a>
+          </div>
+          {% endfor %}
+        </div>
+      </article>
+    </div>
+    <aside class="sidebar">
+      <div class="sidebar-card safety-card"><span class="eyebrow">Avant d’enchérir</span><h2>Vérifiez le coût total</h2><p>Prix d’adjudication, frais acheteur, taxes, transport, stockage et remise en état.</p><a href="/guides/frais-et-conditions">Lire le guide →</a></div>
+      {% set slot = settings.adsense_slot_sidebar %}{% set label = 'Pavé latéral' %}{% include 'partials/ad_slot.html' %}
+    </aside>
+  </div>
+</section>
+
+{% if similar %}
+<section class="similar-section"><div class="container"><div class="section-heading"><div><span class="eyebrow">À découvrir</span><h2>Ventes similaires</h2></div></div><div class="auction-list compact-list">{% for auction in similar %}{% include 'partials/auction_card.html' %}{% endfor %}</div></div></section>
+{% endif %}
+{% if same_city %}
+<section class="similar-section same-city-section"><div class="container"><div class="section-heading"><div><span class="eyebrow">Près de cette vente</span><h2>Autres ventes à {{ auction.city }}</h2></div></div><div class="auction-list compact-list">{% for auction in same_city %}{% include 'partials/auction_card.html' %}{% endfor %}</div></div></section>
+{% endif %}
+{% endblock %}

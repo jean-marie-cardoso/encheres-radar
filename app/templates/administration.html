@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero admin-hero">
+  <div class="container">
+    <span class="eyebrow">Pilotage privé</span>
+    <h1>Administration des collectes</h1>
+    <p>Contrôlez les sources, les collectes, les ventes proposées et les demandes de correction ou de retrait.</p>
+  </div>
+</section>
+<section class="section admin-section" data-admin-page>
+  <div class="container">
+    <div class="admin-auth panel-card">
+      <label>
+        <span>Jeton administrateur</span>
+        <input id="adminToken" type="password" autocomplete="current-password" placeholder="ADMIN_TOKEN">
+      </label>
+      <button class="button button-primary" id="adminConnect" type="button">Charger l’état</button>
+      <button class="button button-secondary" id="adminRunAll" type="button" disabled>Synchroniser toutes les sources</button>
+      <p id="adminMessage" class="admin-message" aria-live="polite"></p>
+    </div>
+
+    <section class="admin-health panel-card" id="adminSystemPanel" hidden>
+      <div class="section-heading compact-heading">
+        <div><span class="eyebrow">Surveillance du VPS</span><h2>État général</h2></div>
+        <span class="admin-health-updated" id="adminSystemUpdated"></span>
+      </div>
+      <div class="admin-health-grid admin-system-grid" id="adminSystemHealth"></div>
+    </section>
+
+    <section class="admin-health panel-card" id="adminHealthPanel" hidden>
+      <div class="section-heading compact-heading">
+        <div><span class="eyebrow">Surveillance automatique</span><h2>Santé des sources</h2></div>
+        <span class="admin-health-updated" id="adminHealthUpdated"></span>
+      </div>
+      <div class="admin-health-grid" id="adminHealthSummary"></div>
+      <p class="admin-health-note">Une source sans vente n’est pas considérée en panne. « En retard » signifie qu’aucune collecte récente n’a été enregistrée.</p>
+    </section>
+
+    <section class="admin-alerts panel-card" id="adminAlertsPanel" hidden>
+      <div class="section-heading compact-heading"><div><span class="eyebrow">Alertes automatiques</span><h2>Points à traiter</h2></div></div>
+      <div id="adminAlerts" class="admin-alert-list"></div>
+    </section>
+
+    <div class="admin-grid">
+      <section class="panel-card">
+        <div class="section-heading compact-heading"><div><span class="eyebrow">Connecteurs</span><h2>Sources configurées</h2></div></div>
+        <div id="adminSources" class="admin-list"><p class="muted">Renseignez le jeton pour afficher les sources.</p></div>
+      </section>
+      <section class="panel-card">
+        <div class="section-heading compact-heading"><div><span class="eyebrow">Historique</span><h2>Dernières collectes</h2></div></div>
+        <div id="adminRuns" class="admin-list"><p class="muted">Aucune donnée chargée.</p></div>
+      </section>
+      <section class="panel-card admin-wide">
+        <div class="section-heading compact-heading"><div><span class="eyebrow">Ajout gratuit</span><h2>Propositions à valider</h2></div></div>
+        <div id="adminSubmissions" class="admin-list"><p class="muted">Aucune donnée chargée.</p></div>
+      </section>
+      <section class="panel-card admin-wide">
+        <div class="section-heading compact-heading"><div><span class="eyebrow">Droits des sources</span><h2>Corrections et retraits</h2></div></div>
+        <div id="adminCorrections" class="admin-list"><p class="muted">Aucune donnée chargée.</p></div>
+      </section>
+      <section class="panel-card admin-wide">
+        <div class="section-heading compact-heading"><div><span class="eyebrow">Données personnelles</span><h2>Demandes RGPD</h2></div></div>
+        <div id="adminPrivacyRequests" class="admin-list"><p class="muted">Aucune donnée chargée.</p></div>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

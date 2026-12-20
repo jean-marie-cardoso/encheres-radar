@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero"><div class="container">
+  <span class="eyebrow">Alerte hebdomadaire</span>
+  <h1>Recevez les ventes qui vous intéressent</h1>
+  <p>Choisissez une catégorie, une région et un format. Un seul email par semaine, avec les liens officiels.</p>
+</div></section>
+<section class="page-section"><div class="container prose-layout">
+  <article class="prose-card prose-long">
+    {% if not available %}
+      <div class="cookie-status"><span class="cookie-status-mark" aria-hidden="true">•</span><div><strong>Service préparé, pas encore activé</strong><p>L’adresse d’envoi Enchères Radar doit encore être configurée. Le flux RSS reste disponible maintenant.</p></div></div>
+      <p><a class="button button-primary" href="/rss.xml">Ouvrir le flux RSS</a></p>
+    {% elif submitted %}
+      <div class="success-box"><strong>Vérifiez votre boîte email</strong><p>Cliquez sur le lien reçu pour activer l’alerte. Sans confirmation, aucun envoi hebdomadaire.</p></div>
+    {% else %}
+      {% if errors %}<div class="form-errors" role="alert"><strong>À corriger :</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+      <form class="submission-form" method="post" action="/alertes-email">
+        <input type="hidden" name="form_token" value="{{ form_token }}"><label class="honeypot" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label><span>Votre adresse email</span><input type="email" name="email" maxlength="320" value="{{ values.get('email','') }}" required autocomplete="email"></label>
+        <label><span>Catégorie</span><select name="category"><option value="">Toutes les catégories</option>{% for item in categories %}<option value="{{ item }}"{% if values.get('category') == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+        <label><span>Région</span><select name="region"><option value="">Toute la France</option>{% for item in regions %}<option value="{{ item }}"{% if values.get('region') == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+        <label><span>Format</span><select name="auction_type"><option value="">Tous les formats</option>{% for value, label in mode_labels.items() %}<option value="{{ value }}"{% if values.get('auction_type') == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label class="check-row"><input type="checkbox" name="consent" value="yes" required><span>J’accepte de recevoir cette alerte. Je pourrai me désabonner depuis chaque email.</span></label>
+        <button class="button button-primary" type="submit">Recevoir le lien de confirmation</button>
+      </form>
+    {% endif %}
+  </article>
+  <aside class="sidebar"><div class="sidebar-card"><span class="eyebrow">Fonctionnement</span><h2>Simple et sans compte</h2><p>Confirmation obligatoire. Une sélection par semaine. Désabonnement en un clic. L’adresse n’est pas vendue.</p></div></aside>
+</div></section>
+{% endblock %}

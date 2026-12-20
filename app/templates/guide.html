@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block head %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ article_jsonld|safe }}</script>{% endblock %}
+{% block content %}
+<section class="page-hero guide-hero"><div class="container">
+  <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span><a href="/guides">Guides</a><span>›</span><span>{{ guide.title }}</span></nav>
+  <span class="eyebrow">Guide pratique</span><h1>{{ guide.title }}</h1><p>{{ guide.lead }}</p>
+  <div class="guide-meta"><span>Lecture : {{ guide.reading_time }}</span><span>Mis à jour le {{ guide.updated }}</span><span>Rédaction Enchères Radar</span></div>
+</div></section>
+<section class="page-section"><div class="container prose-layout">
+  <article class="prose-card prose-long">
+    <nav class="guide-summary" aria-label="Sommaire"><strong>Dans ce guide</strong><ol>{% for section in guide.sections %}<li><a href="#etape-{{ loop.index }}">{{ section.title }}</a></li>{% endfor %}</ol></nav>
+    {% for section in guide.sections %}<section id="etape-{{ loop.index }}"><span class="guide-step">Partie {{ loop.index }}</span><h2>{{ section.title }}</h2><p>{{ section.text }}</p>{% if section.points %}<ul class="guide-checklist">{% for point in section.points %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}{% for subsection in section.get('subsections', []) %}<div class="guide-subsection"><h3>{{ subsection.title }}</h3><p>{{ subsection.text }}</p>{% if subsection.get('points') %}<ul class="guide-checklist">{% for point in subsection.points %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}</div>{% endfor %}{% if section.get('example') %}<div class="guide-example"><strong>Exemple</strong><p>{{ section.example }}</p></div>{% endif %}{% if section.get('table') %}<div class="guide-table-wrap"><table class="guide-table"><thead><tr>{% for header in section.table.headers %}<th>{{ header }}</th>{% endfor %}</tr></thead><tbody>{% for row in section.table.rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}</section>{% endfor %}
+    {% if guide.get('internal_links') %}<section class="guide-related"><h2>Pour aller plus loin</h2><div class="seo-link-list">{% for label, url in guide.internal_links %}<a href="{{ url }}">{{ label }} <span>→</span></a>{% endfor %}</div></section>{% endif %}
+    <div class="callout"><strong>Principe essentiel</strong><p>La fiche de l’agrégateur aide à trouver une vente. Seuls le catalogue, les conditions et les informations publiés par l’organisateur font foi.</p></div>
+    {% if faq %}<section class="guide-faq"><h2>Questions fréquentes</h2>{% for question, answer in faq %}<details><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}</section>{% endif %}
+    {% if guide.sources %}<section class="guide-sources"><h2>Sources utiles</h2><p>Ces liens officiels complètent le guide. Les conditions particulières de chaque vente restent prioritaires.</p><ul>{% for label, url in guide.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a></li>{% endfor %}</ul></section>{% endif %}
+  </article>
+  <aside class="sidebar">
+    <div class="sidebar-card guide-action-card"><span class="eyebrow">Passer à l’action</span><h2>Explorer les ventes</h2><p>Revenez toujours à l’annonce officielle avant de participer.</p><a class="button button-primary button-block" href="{{ guide.category_url }}">{{ guide.category_label }}</a></div>
+    <div class="sidebar-card"><h2>Autres guides</h2><div class="link-list">{% for slug, item in guides.items() if slug != guide_slug %}<a href="/guides/{{ slug }}"><span>{{ item.title }}</span></a>{% endfor %}<a href="/guides"><span>Voir tous les guides</span></a></div></div>
+    {% set slot = settings.adsense_slot_sidebar %}{% set label = 'Pavé guide' %}{% include 'partials/ad_slot.html' %}
+  </aside>
+</div></section>
+{% endblock %}

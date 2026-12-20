@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block head %}{% if local_faq_jsonld %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ local_faq_jsonld|safe }}</script>{% endif %}{% endblock %}
+{% block content %}
+{% with is_brocante=true %}{% include "partials/catalog_hero.html" %}{% endwith %}
+
+<section class="search-zone" id="recherche" aria-label="Rechercher des brocantes">
+  <div class="container">
+    {% include "partials/search_form.html" %}
+    {% include "partials/quick_search.html" %}
+    <a class="local-browse-shortcut" href="#territoires">Explorer par région ou département →</a>
+    {% if pagination_query %}<a class="clear-filters" href="/brocantes">Tout effacer</a>{% endif %}
+    {% if filters.date %}<p class="search-date-note">Seuls les événements avec des jours précis sont proposés pour cette période.</p>{% endif %}
+    {% if location_error %}<div class="location-error" role="status"><p>{{ location_error }}</p></div>{% endif %}
+  </div>
+</section>
+
+<section class="results-section" id="brocantes">
+  <div class="container">
+    <div class="section-heading"><div><span class="eyebrow">Calendrier national</span><h2>{{ total }} brocante{% if total != 1 %}s{% endif %} et vide-grenier{% if total != 1 %}s{% endif %}</h2><p class="section-subtitle">Les événements terminés sont supprimés automatiquement. Aucune archive n’est conservée.</p></div><div class="result-actions"><div class="view-toggle" role="group"><button class="is-active" type="button" data-view-button="list" aria-pressed="true">Liste</button><button type="button" data-view-button="map" aria-pressed="false">Carte</button><button type="button" data-brocante-favorites-only aria-pressed="false">Favoris <span data-brocante-favorite-count>0</span></button></div><a class="rss-link" href="/brocantes/rss.xml{% if pagination_query %}?{{ pagination_query }}{% endif %}">Flux RSS</a></div></div>
+    <script nonce="{{ csp_nonce }}" id="mapData" data-detail-prefix="/brocantes/" data-list-path="/brocantes" data-item-label="événements" type="application/json">{{ map_points|tojson }}</script>
+    <section class="auction-map" id="auctionMap" hidden aria-label="Carte des brocantes">
+      {% if request.url.query %}<div class="map-toolbar"><span>Carte filtrée : {{ total }} résultat{% if total != 1 %}s{% endif %}</span><a class="button button-secondary map-reset" href="/brocantes#brocantes-map">Réinitialiser la recherche</a></div>{% endif %}
+      {% include 'partials/map.html' %}
+      <p class="map-note">Les pastilles se séparent en zoomant. Certaines positions indiquent seulement le centre de la ville.</p>
+    </section>
+
+    <div class="content-layout" id="listView">
+      <div>
+      {% if events %}<div class="auction-list brocante-list" id="brocanteList">{% for event in events %}{% include "partials/brocante_card.html" %}{% endfor %}</div><div class="empty-state" data-brocante-favorites-empty hidden><h2>Aucun favori sur cette page</h2><p>Utilisez le cœur pour conserver un événement dans ce navigateur.</p></div>
+      {% else %}<div class="empty-state"><h2>{% if source_ready %}Aucun événement trouvé{% else %}Alimentation en préparation{% endif %}</h2><p>{% if source_ready %}Élargissez la zone ou la période de recherche.{% else %}Le module est prêt. Il sera alimenté dès que la clé DATAtourisme sera configurée sur le serveur.{% endif %}</p></div>{% endif %}
+      {% if pages > 1 %}<nav class="pagination" aria-label="Pagination">{% if page > 1 %}<a class="pagination-direction" href="{{ page_url(page-1) }}#brocantes">Précédente</a>{% endif %}<div class="pagination-pages">{% for number in page_numbers %}<a href="{{ page_url(number) }}#brocantes" {% if number == page %}class="is-current" aria-current="page"{% endif %}>{{ number }}</a>{% endfor %}</div>{% if page < pages %}<a class="pagination-direction" href="{{ page_url(page+1) }}#brocantes">Suivante</a>{% endif %}</nav>{% endif %}
+      </div>
+      <aside class="sidebar">
+        <div class="sidebar-card alert-card">
+          <span class="eyebrow">Alerte automatique</span><h2>Suivez votre recherche</h2>
+          <p>Le flux RSS reprend vos filtres pour retrouver les prochains événements.</p>
+          <a class="button button-secondary button-block" href="/brocantes/rss.xml{% if pagination_query %}?{{ pagination_query }}{% endif %}">Ouvrir le flux RSS</a>
+        </div>
+        <div class="sidebar-card">
+          <h2>Explorer par région</h2>
+          <div class="link-list">{% for place in local_places.get('region', []) %}{% if loop.index <= 8 %}<a href="{{ place.url }}"><span>{{ place.label }}</span><strong>{{ place.ids|length }}</strong></a>{% endif %}{% endfor %}</div>
+          <a class="guide-card-link" href="#territoires">Toutes les régions et départements →</a>
+        </div>
+      </aside>
+    </div>
+    {% if local_faqs %}<section class="brocante-local-faq prose-card"><h2>Préparer une brocante — {{ local_landing.label }}</h2>{% include "partials/local_dates.html" %}{% for faq in local_faqs %}<details><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>{% endfor %}</section>{% endif %}
+    <section class="brocante-local-links" id="territoires" aria-label="Brocantes par territoire"><h2>Explorer les brocantes près de chez vous</h2>{% for kind, places in local_places.items() %}{% if places %}<details{% if kind == 'region' %} open{% endif %}><summary>Par {% if kind == 'region' %}région{% else %}département{% endif %} · {{ places|length }} territoires</summary><div class="brocante-local-grid">{% for place in places %}<a href="{{ place.url }}">{{ place.label }} <span>{{ place.ids|length }} événement{% if place.ids|length != 1 %}s{% endif %}</span></a>{% endfor %}</div></details>{% endif %}{% endfor %}</section>
+    <aside class="brocante-source-note" id="source-brocantes"><strong>Source et réutilisation</strong><p>Données issues de DATAtourisme sous Licence Ouverte 2.0. Le producteur et la date de mise à jour sont affichés sur chaque fiche. Aucune photographie n’est copiée.</p></aside>
+  </div>
+</section>
+{% endblock %}

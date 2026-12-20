@@ -1,0 +1,175 @@
+from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
+import json
+
+from bs4 import BeautifulSoup
+from fastapi.testclient import TestClient
+import pytest
+from sqlalchemy import create_engine, func, select
+from sqlalchemy.orm import sessionmaker
+
+from app.auction_titles import descriptive_auction_title
+from app.brocante_local import department_code
+from app.brocante_presentation import brocante_dates
+from app.database import Base, get_db
+from app.ingestion.service import upsert_payload
+from app.ingestion.types import AuctionPayload
+from app.main import app
+from app.models import Auction, BrocanteEvent, BrocanteListing
+from app.utils import PARIS, make_dedup_key, utcnow
+
+
+def event(start, end, known=False, broad=False):
+    return SimpleNamespace(start_at=datetime.fromisoformat(start), end_at=datetime.fromisoformat(end) if end else None, start_time_known=known, has_broad_schedule=broad)
+
+
+@pytest.mark.parametrize('start,end,label', [
+    ('2026-10-16T08:00:00+02:00', '2026-10-18T19:00:00+02:00', 'Du 16 au 18 octobre 2026'),
+    ('2026-10-30T08:00:00+01:00', '2026-11-02T19:00:00+01:00', 'Du 30 octobre au 2 novembre 2026'),
+    ('2026-12-30T08:00:00+01:00', '2027-01-02T19:00:00+01:00', 'Du 30 décembre 2026 au 2 janvier 2027'),
+])
+def test_short_periods_show_both_dates(start, end, label):
+    dates = brocante_dates(event(start, end), datetime.fromisoformat(start) + timedelta(hours=1))
+    assert dates == {'label': label, 'status': 'En cours', 'period': True}
+
+
+def test_period_uses_paris_dates_not_utc_day_boundaries():
+    dates = brocante_dates(event('2026-10-17T22:30:00+00:00', '2026-10-18T16:00:00+00:00'), datetime(2026,10,18,10,tzinfo=UTC))
+    assert dates['period'] is False
+    assert dates['label'] == '18 octobre 2026 · heure à confirmer'
+    assert dates['status'] == 'Aujourd’hui'
+
+
+def test_broad_validity_period_is_not_announced_as_continuously_open():
+    dates = brocante_dates(event('2026-01-01T00:00:00+01:00', '2026-12-31T23:59:00+01:00', broad=True))
+    assert dates['label'] == 'Jours précis à confirmer'
+    assert dates['status'] != 'En cours'
+
+
+@pytest.mark.parametrize('raw,category,expected', [
+    ('Tableaux anciens, argenterie et sculptures', 'Art et mobilier', 'Vente — Tableaux, Sculptures, Argenterie — Lyon'),
+    ('Bibliothèque : livres et bandes dessinées', 'Collections', 'Vente — Livres, Bandes dessinées — Lyon'),
+    ('Motos et véhicules utilitaires', 'Véhicules', 'Vente — Véhicules utilitaires, Motos — Lyon'),
+    ('Une caravane', 'Véhicules', 'Vente — Caravanes — Lyon'),
+    ('Garage', 'Immobilier', 'Vente — Garages — Lyon'),
+])
+def test_titles_use_only_explicit_subjects(raw, category, expected):
+    assert descriptive_auction_title(raw, category, 'Lyon', 'Vente — Divers — Lyon') == expected
+
+
+def test_title_preserves_fallback_and_reference_without_inventing_subjects():
+    assert descriptive_auction_title('Vente de rentrée', 'Art et mobilier', 'Lyon', 'Vente — Art et mobilier — Lyon') == 'Vente — Art et mobilier — Lyon'
+    assert descriptive_auction_title('Sans tableaux', 'Art et mobilier', 'Lyon', 'Titre neutre') == 'Titre neutre'
+    assert descriptive_auction_title('Livres', 'Collections', 'Lyon', 'Vente — Collections n° 42 — Lyon') == 'Vente — Livres n° 42 — Lyon'
+
+
+@pytest.mark.parametrize('postal,city,code', [('33000','Bordeaux','33'), ('97400','Saint-Denis','974'), ('20000','Ajaccio','2A'), ('20200','Bastia','2B'), ('20','',''), ('99999','Inconnue','')])
+def test_department_identification_including_corsica_and_overseas(postal, city, code):
+    assert department_code(postal, city) == code
+
+
+@pytest.fixture
+def local_site(tmp_path):
+    engine = create_engine(f'sqlite:///{tmp_path / "site.db"}', connect_args={'check_same_thread':False})
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine)
+    def dependency():
+        with factory() as db:
+            yield db
+    app.dependency_overrides[get_db] = dependency
+    now = utcnow()
+    with factory() as db:
+        for index in range(7):
+            gironde = index < 3
+            broad = index >= 4
+            item = BrocanteEvent(dedup_key=f'local-{index}', title=f'Brocante {"Gironde" if gironde else "Lozère"} {index}', slug=f'local-{index}',
+                start_at=now + timedelta(days=2), end_at=now + timedelta(days=22 if broad else 2,hours=5),
+                start_time_known=True, postal_code='33000' if gironde else '48000', city='Bordeaux' if gironde else 'Mende',
+                region='Nouvelle-Aquitaine' if gironde else 'Occitanie', latitude='44.84' if gironde else '44.52', longitude='-0.58' if gironde else '3.5',
+                first_seen_at=now,last_seen_at=now,created_at=now,updated_at=now)
+            db.add(item);db.flush()
+            db.add(BrocanteListing(event_id=item.id,source_key='local-test',source_name='Test',external_id=str(index),source_url=f'https://example.test/{index}',is_active=True,first_seen_at=now,last_seen_at=now))
+        db.commit()
+    try:
+        with TestClient(app) as client:
+            yield client, factory
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        engine.dispose()
+
+
+def test_local_page_filters_real_events_and_has_unique_metadata_and_matching_faq(local_site):
+    client, _ = local_site
+    page = client.get('/brocantes/departement/gironde')
+    assert page.status_code == 200
+    soup = BeautifulSoup(page.text,'html.parser')
+    assert 'Gironde (33)' in soup.h1.text
+    assert len(soup.select('[data-brocante-card]')) == 3
+    assert all('Bordeaux' in c.text for c in soup.select('[data-brocante-card]'))
+    assert soup.select_one('link[rel=canonical]')['href'] == 'http://testserver/brocantes/departement/gironde'
+    assert 'noindex' not in soup.select_one('meta[name=robots]')['content']
+    data=json.loads(soup.select_one('script[type="application/ld+json"]').text)
+    assert data['@type']=='FAQPage'
+    for faq in data['mainEntity']:
+        assert faq['name'] in soup.get_text()
+        assert faq['acceptedAnswer']['text'] in soup.get_text()
+    assert 'Nouvelle-Aquitaine' in client.get('/brocantes/region/nouvelle-aquitaine').text
+    assert client.get('/brocantes/region/inconnue').status_code == 404
+
+
+def test_only_well_covered_local_pages_are_in_sitemap(local_site):
+    client, _ = local_site
+    sitemap = client.get('/sitemap.xml').text
+    assert '/brocantes/departement/gironde' in sitemap
+    assert '/brocantes/region/nouvelle-aquitaine' in sitemap
+    assert '/brocantes/departement/lozere' not in sitemap
+    assert 'noindex' in BeautifulSoup(client.get('/brocantes/departement/lozere').text,'html.parser').select_one('meta[name=robots]')['content']
+    assert 'noindex' in BeautifulSoup(client.get('/brocantes/departement/gironde?date=7').text,'html.parser').select_one('meta[name=robots]')['content']
+
+
+def test_department_filters_survive_pagination_and_feed(local_site):
+    client, _ = local_site
+    soup = BeautifulSoup(client.get('/brocantes/departement/gironde').text,'html.parser')
+    assert soup.select_one('input[name=department]')['value']=='gironde'
+    feed = client.get('/brocantes/rss.xml?department=gironde')
+    assert feed.status_code == 200
+    assert feed.text.count('<item>') == 3
+    assert 'Lozère' not in feed.text
+    assert client.get('/brocantes?department=inconnu').status_code == 404
+
+
+def test_both_search_forms_keep_secondary_filters_accessible(local_site):
+    client, _ = local_site
+    for path in ['/', '/brocantes']:
+        soup=BeautifulSoup(client.get(path).text,'html.parser')
+        form=soup.select_one('form.search-panel')
+        assert form.select_one('input[name=near]')
+        assert form.select_one('select[name=date]')
+        details=form.select_one('details.search-advanced')
+        assert not details.has_attr('open')
+        assert details.select_one('input[name=q]')
+        assert details.select_one('select[name=region]')
+        assert details.select_one('select[name=radius]')
+        assert details.select_one('select[name=type]')
+    filtered=BeautifulSoup(client.get('/?category=Véhicules').text,'html.parser')
+    assert filtered.select_one('details.search-advanced').has_attr('open')
+
+
+def test_enriching_a_title_preserves_dedup_identity_and_old_link_redirect(local_site):
+    client, factory = local_site
+    now=utcnow()
+    payload=AuctionPayload(source_key='title-test',source_name='Test',title='Vente de rentrée',category='Art et mobilier',city='Lyon',house_name='Maison test',start_at=now+timedelta(days=2),end_at=now+timedelta(days=2,hours=3),source_url='https://example.test/title')
+    with factory() as db:
+        _, original=upsert_payload(db,payload,now);db.commit()
+        original_id, original_slug, original_key=original.id,original.slug,original.dedup_key
+        payload.title='Tableaux et argenterie'
+        action, updated=upsert_payload(db,payload,now);db.commit()
+        assert action=='updated'
+        assert updated.id==original_id
+        assert updated.dedup_key==original_key
+        assert updated.dedup_key==make_dedup_key('Vente — Art et mobilier — Lyon',payload.start_at,'Lyon','Maison test')
+        assert updated.title=='Vente — Tableaux, Argenterie — Lyon'
+        assert db.scalar(select(func.count(Auction.id)))==1
+    old=client.get(f'/encheres/{original_id}/{original_slug}',follow_redirects=False)
+    assert old.status_code==301
+    assert old.headers['location'].startswith(f'/encheres/{original_id}/')

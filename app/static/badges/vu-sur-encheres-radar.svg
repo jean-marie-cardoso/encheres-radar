@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="128" viewBox="0 0 480 128" role="img" aria-labelledby="title desc">
+  <title id="title">Vu sur Enchères Radar</title>
+  <desc id="desc">Badge partenaire Enchères Radar</desc>
+  <rect width="480" height="128" rx="22" fill="#10251f"/>
+  <rect x="2" y="2" width="476" height="124" rx="20" fill="none" stroke="#d7a943" stroke-width="4"/>
+  <g transform="translate(27 30)">
+    <rect width="64" height="64" rx="16" fill="#f6f4ed"/>
+    <ellipse cx="32" cy="54" rx="16" ry="5" fill="none" stroke="#e69a25" stroke-width="3"/>
+    <path d="M32 6c-13 0-22 8.8-22 21.1 0 13 12.6 23.4 22 30.9 9.4-7.5 22-17.9 22-30.9C54 14.8 45 6 32 6Z" fill="#102f27"/>
+    <circle cx="32" cy="26.5" r="13" fill="none" stroke="#f6f4ed" stroke-width="4"/>
+    <circle cx="32" cy="26.5" r="5.5" fill="#f6f4ed"/>
+    <path d="M32 26.5 47.5 11a22 22 0 0 1 6.1 11.3Z" fill="#f3b843"/>
+    <circle cx="32" cy="26.5" r="3" fill="#e69a25"/>
+  </g>
+  <text x="120" y="51" fill="#d8dfda" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">VU SUR</text>
+  <text x="120" y="88" fill="#ffffff" font-family="Georgia, serif" font-size="32" font-weight="700">Enchères Radar</text>
+</svg>

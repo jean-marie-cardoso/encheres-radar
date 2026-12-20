@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block head %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ event_jsonld|safe }}</script>{% endblock %}
+{% block content %}
+<section class="detail-hero brocante-detail-hero"><div class="container">
+  <nav class="breadcrumb"><a href="/brocantes">Brocantes</a><span>›</span><span>{{ event.title }}</span></nav>
+  <div class="detail-heading">
+    <div><span class="mode mode-brocante">{{ brocante_type_labels.get(event.event_type, 'Brocante') }}</span><h1>{{ event.title }}</h1><p>{{ event_description }}</p></div>
+    <div class="date-panel">
+      {% set dates = brocante_dates(event) %}
+      {% if event.has_broad_schedule %}<small>Calendrier incomplet</small><strong>{{ dates.label }}</strong><span>La source fournit une période, pas une ouverture continue. Consultez les jours habituels ci-dessous.</span>
+      {% else %}<small>{{ dates.status }} · {% if dates.period %}Période annoncée{% else %}Date annoncée{% endif %}</small><strong>{{ dates.label }}</strong>{% endif %}
+    </div>
+  </div>
+  <div class="detail-actions">
+    {% if not event.has_broad_schedule %}<a class="button button-primary" href="/calendrier/brocantes/{{ event.id }}.ics">Ajouter au calendrier</a>{% endif %}
+    {% if itinerary_url %}<a class="button button-secondary" href="{{ itinerary_url }}" target="_blank" rel="noopener noreferrer">Itinéraire{% if not event.address %} vers la ville{% endif %}</a>{% endif %}
+    <button class="button button-secondary" type="button" data-share-url="{{ canonical }}" data-share-title="{{ event.title }}">Partager</button>
+  </div>
+</div></section>
+<section class="detail-content"><div class="container content-layout detail-layout"><div>
+  <div class="info-grid">
+    <div><small>Type</small><strong>{{ brocante_type_labels.get(event.event_type, 'Brocante') }}</strong></div>
+    <div><small>Ville</small><strong>{{ event.city or 'À confirmer' }}</strong><span>{{ event.region }}</span></div>
+    <div><small>Adresse</small><strong>{{ event.address or event.venue_name or 'Voir la source' }}</strong>{% if event.postal_code %}<span>{{ event.postal_code }} {{ event.city }}</span>{% endif %}</div>
+    <div><small>Tarif communiqué</small><strong>{{ event.price_text or 'Non précisé' }}</strong></div>
+  </div>
+  <article class="prose-card brocante-practical"><span class="eyebrow">Préparer votre visite</span>
+    <h2>Horaires et jours annoncés</h2><p>{{ event.schedule_text or 'Les horaires ne sont pas précisés. Vérifiez auprès de l’organisateur avant de vous déplacer.' }}</p>
+    <p>Les créneaux peuvent varier selon les jours. Les informations publiées par l’organisateur restent prioritaires.</p>
+    {% if event.website_url %}<a class="button button-secondary" href="{{ event.website_url }}" target="_blank" rel="noopener noreferrer nofollow">Voir le site officiel</a>{% endif %}
+  </article>
+  <article class="prose-card"><h2>Source des informations</h2><div class="source-list">
+    {% for listing in event.listings if listing.is_active %}<div><span><strong>{{ listing.source_name }}</strong><small>Producteur : {{ event.producer_name or 'non précisé' }} · mise à jour source : {% if event.source_updated_at %}{{ event.source_updated_at|datetime_fr }}{% else %}non précisée{% endif %}</small></span><a class="button button-primary" href="{{ listing.source_url }}" target="_blank" rel="noopener noreferrer nofollow">Voir la fiche DATAtourisme</a></div>{% endfor %}
+  </div></article>
+</div><aside class="sidebar"><div class="sidebar-card"><span class="eyebrow">Transparence</span><h2>Données utiles</h2><p>Description courte, date, adresse, horaires et tarif lorsqu’ils sont fournis par DATAtourisme. Aucune photographie n’est copiée.</p><a href="/brocantes">Toutes les brocantes →</a></div></aside></div></section>
+{% endblock %}

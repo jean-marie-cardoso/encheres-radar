@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block head %}{% if listing_jsonld %}<script nonce="{{ csp_nonce }}" type="application/ld+json">{{ listing_jsonld|safe }}</script>{% endif %}{% endblock %}
+{% block content %}
+{% with is_brocante=false %}{% include "partials/catalog_hero.html" %}{% endwith %}
+
+<section class="search-zone" id="recherche" aria-label="Rechercher des ventes">
+  <div class="container">
+    {% include "partials/search_form.html" %}
+    {% include "partials/quick_search.html" %}
+    {% if location_error %}<div class="location-error" role="status"><p>{{ location_error }}</p>
+      {% for choice in place_choices %}<a class="button button-secondary" href="{{ choice.url }}">{{ choice.label }}</a>{% endfor %}
+    </div>{% endif %}
+
+    {% if active_filters %}
+    <div class="active-filter-bar" aria-label="Filtres actifs">
+      <strong>Filtres actifs</strong>
+      <div class="active-filter-list">
+        {% for item in active_filters %}<a href="{{ item.remove_url }}" aria-label="Retirer le filtre {{ item.label }}">{{ item.label }} <span aria-hidden="true">×</span></a>{% endfor %}
+      </div>
+      <a class="clear-filters" href="/">Tout effacer</a>
+    </div>
+    {% endif %}
+
+    <div class="stats-strip" aria-label="Résultats de cette recherche">
+      <div data-selection-count="total"><strong>{{ total }}</strong><span>résultat{% if total != 1 %}s{% endif %}</span></div>
+      <div data-selection-count="online"><strong>{{ selection_counts.online }}</strong><span>en ligne</span></div>
+      <div data-selection-count="physical"><strong>{{ selection_counts.physical }}</strong><span>en salle</span></div>
+      <div data-selection-count="hybrid"><strong>{{ selection_counts.hybrid }}</strong><span>hybride{% if selection_counts.hybrid != 1 %}s{% endif %}</span></div>
+      <a href="/observatoire">Voir l’observatoire →</a>
+    </div>
+  </div>
+</section>
+
+{% if not compact_hero %}
+<section class="discovery-section" aria-labelledby="univers-title">
+  <div class="container">
+    <div class="discovery-heading">
+      <div>
+        <span class="eyebrow">Explorer autrement</span>
+        <h2 id="univers-title">Trouvez votre prochaine vente</h2>
+        <p>Parcourez les univers les plus recherchés, puis ouvrez toujours l’annonce officielle.</p>
+      </div>
+      <a href="#ventes">Voir le calendrier complet →</a>
+    </div>
+    <p class="discovery-swipe-hint">Faites défiler les catégories →</p>
+    <div class="universe-grid">
+      <a class="universe-card universe-card-large" href="/categorie/art-et-mobilier">
+        <img src="{{ url_for('static', path='/images/categories/art-et-mobilier.webp') }}?v=20260816-1" alt="" loading="lazy">
+        <span class="universe-shade"></span>
+        <span class="universe-content"><small>{{ category_counts.get('Art et mobilier', 0) }} ventes</small><strong>Art et mobilier</strong><em>Explorer →</em></span>
+      </a>
+      <a class="universe-card" href="/categorie/bijoux-et-montres">
+        <img src="{{ url_for('static', path='/images/categories/bijoux-et-montres.webp') }}?v=20260816-1" alt="" loading="lazy">
+        <span class="universe-shade"></span>
+        <span class="universe-content"><small>{{ category_counts.get('Bijoux et montres', 0) }} ventes</small><strong>Bijoux et montres</strong><em>Explorer →</em></span>
+      </a>
+      <a class="universe-card" href="/categorie/vehicules">
+        <img src="{{ url_for('static', path='/images/categories/vehicules.webp') }}?v=20260816-1" alt="" loading="lazy">
+        <span class="universe-shade"></span>
+        <span class="universe-content"><small>{{ category_counts.get('Véhicules', 0) }} ventes</small><strong>Véhicules</strong><em>Explorer →</em></span>
+      </a>
+      <a class="universe-card" href="/categorie/chevaux">
+        <img src="{{ url_for('static', path='/images/categories/chevaux.webp') }}?v=20260816-1" alt="" loading="lazy">
+        <span class="universe-shade"></span>
+        <span class="universe-content"><small>{{ category_counts.get('Chevaux', 0) }} ventes</small><strong>Chevaux</strong><em>Explorer →</em></span>
+      </a>
+      <a class="universe-card" href="/categorie/immobilier">
+        <img src="{{ url_for('static', path='/images/categories/immobilier.webp') }}?v=20260816-1" alt="" loading="lazy">
+        <span class="universe-shade"></span>
+        <span class="universe-content"><small>{{ category_counts.get('Immobilier', 0) }} ventes</small><strong>Immobilier</strong><em>Explorer →</em></span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if ads_enabled and settings.adsense_slot_header %}<div class="container ad-container">
+  {% set slot = settings.adsense_slot_header %}{% set label = 'Bannière horizontale' %}{% include 'partials/ad_slot.html' %}
+</div>{% endif %}
+
+{% if show_dates_first and local_dates %}
+<div class="container">{% include "partials/local_dates.html" %}</div>
+{% endif %}
+
+<section class="results-section" id="ventes">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Calendrier unifié</span>
+        <h2><span id="visibleResultCount">{{ total }}</span> vente{% if total != 1 %}s{% endif %} trouvée{% if total != 1 %}s{% endif %}</h2>
+        <p class="section-subtitle">{% if sort == 'newest' %}Les ventes actives ajoutées le plus récemment.{% elif sort == 'distance' %}Les ventes les plus proches de votre ville de recherche.{% else %}Les prochaines ventes, classées par date.{% endif %}</p>
+      </div>
+      <div class="result-actions">
+        <div class="view-toggle" role="group" aria-label="Affichage des résultats">
+          <button class="is-active" type="button" data-view-button="list" aria-pressed="true">Liste</button>
+          <button type="button" data-view-button="map" aria-pressed="false">Carte</button>
+          <button type="button" data-show-favorites aria-pressed="false">Favoris <span data-favorite-count>0</span></button>
+        </div>
+        <a class="rss-link" href="/rss.xml{% if pagination_query %}?{{ pagination_query }}{% endif %}">Alerte RSS</a>
+      </div>
+    </div>
+
+    <script nonce="{{ csp_nonce }}" id="mapData" type="application/json">{{ map_points|tojson }}</script>
+    <section class="auction-map" id="auctionMap" hidden aria-label="Carte des ventes">
+      {% if filters.q or filters.type or filters.category or filters.region or filters.city or filters.near or filters.date or filters.day or filters.horizon or (filters.status and filters.status != 'active') %}
+      <div class="map-toolbar">
+        <span>Carte filtrée : {{ total }} résultat{% if total != 1 %}s{% endif %}</span>
+        <a class="button button-secondary map-reset" href="/#ventes-map">Réinitialiser la recherche</a>
+      </div>
+      {% endif %}
+      {% include 'partials/map.html' %}
+      <div class="map-legend"><span><i class="pin-online"></i> En ligne</span><span><i class="pin-physical"></i> En salle</span><span><i class="pin-hybrid"></i> Hybride</span><span><i class="pin-mixed"></i> Plusieurs formats</span></div>
+      <p class="map-note">Un point par ville ; le nombre indique plusieurs ventes. Les ventes uniquement en ligne ou sans lieu restent visibles dans la liste. Certaines positions indiquent seulement le centre de la ville.</p>
+    </section>
+
+    <div class="content-layout" id="listView">
+      <div>
+        {% if auctions %}
+        <div class="auction-list" id="auctionList">
+          {% for auction in auctions %}
+            {% include "partials/auction_card.html" %}
+            {% if loop.index == 6 %}
+              {% set slot = settings.adsense_slot_feed %}{% set label = 'Publicité intégrée au fil' %}{% include 'partials/ad_slot.html' %}
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div class="empty-state" id="favoritesEmpty" hidden>
+          <h2>Retrouvez toutes vos ventes enregistrées</h2>
+          <p>Utilisez le cœur sur une vente pour la conserver dans ce navigateur.</p>
+          <button class="button button-secondary" type="button" data-show-all-results>Revenir à toutes les ventes</button>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <h2>Aucune vente référencée pour le moment</h2>
+          {% if alternatives %}
+          <p>Aucune vente ne correspond à tous vos filtres. Vous pouvez élargir la recherche :</p>
+          <div class="search-alternatives">
+            {% for option in alternatives %}<a class="button button-secondary" href="{{ option.url }}">{{ option.label }} — {{ option.count }} vente{% if option.count != 1 %}s{% endif %}</a>{% endfor %}
+          </div>
+          {% endif %}
+            {% if local_nearby_url %}
+          <a class="button button-primary" href="{{ local_nearby_url }}">Voir les ventes à 50 km</a>
+          {% if local_region_url %}<a class="button button-secondary" href="{{ local_region_url }}">Voir les ventes de la région</a>{% endif %}
+          {% else %}
+          <p>Les maisons de ventes peuvent proposer gratuitement une vente avec son lien officiel.</p>
+          <a class="button button-primary" href="/proposer-une-vente">Proposer une vente</a>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+          {% if page > 1 %}<a class="pagination-direction" href="{{ page_url(page - 1) }}#ventes">Précédente</a>{% endif %}
+          <div class="pagination-pages">
+            {% for number in page_numbers %}
+              {% if number %}<a href="{{ page_url(number) }}#ventes" {% if number == page %}class="is-current" aria-current="page"{% endif %}>{{ number }}</a>{% else %}<span aria-hidden="true">…</span>{% endif %}
+            {% endfor %}
+          </div>
+          {% if page < pages %}<a class="pagination-direction" href="{{ page_url(page + 1) }}#ventes">Suivante</a>{% endif %}
+        </nav>
+        {% endif %}
+      </div>
+
+      <aside class="sidebar">
+        {% set slot = settings.adsense_slot_sidebar %}{% set label = 'Pavé latéral' %}{% include 'partials/ad_slot.html' %}
+        <div class="sidebar-card alert-card">
+          <span class="eyebrow">Alerte automatique</span>
+          <h2>Suivez votre recherche</h2>
+          <p>Le flux RSS reprend vos filtres et se met à jour dès qu’une nouvelle vente est collectée.</p>
+          <a class="button button-secondary button-block" href="/rss.xml{% if pagination_query %}?{{ pagination_query }}{% endif %}">Ouvrir le flux RSS</a>
+        </div>
+        <div class="sidebar-card">
+          <h2>Catégories actives</h2>
+          <div class="link-list">
+            {% for value, count in categories[:8] %}<a href="/categorie/{{ value|slugify }}"><span>{{ value }}</span><strong>{{ count }}</strong></a>{% endfor %}
+          </div>
+        </div>
+        <div class="sidebar-card">
+          <h2>Régions les plus actives</h2>
+          <div class="link-list">
+            {% for value, count in regions[:8] %}<a href="/region/{{ value|slugify }}"><span>{{ value }}</span><strong>{{ count }}</strong></a>{% endfor %}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% if seo_landing %}
+<section class="seo-landing-section" aria-labelledby="seo-landing-title">
+  <div class="container seo-landing-grid">
+    <article class="seo-landing-main">
+      <span class="eyebrow">Explorer par {{ seo_landing.kind }}</span>
+      <h2 id="seo-landing-title">{{ seo_landing.heading or ('Comprendre les ventes en ' ~ seo_landing.label) }}</h2>
+      <p>{{ seo_landing.description }}</p>
+      {% if not show_dates_first %}{% include "partials/local_dates.html" %}{% endif %}
+      <p>Enchères Radar affiche seulement des informations factuelles minimales. Pour participer, vérifier les frais ou consulter les lots, ouvrez toujours la source officielle.</p>
+      <div class="seo-link-group">
+        <h3>{{ seo_landing.related_title }}</h3>
+        <div class="seo-link-list">
+          {% for link in seo_landing.related_links %}<a href="{{ link.url }}"><span>{{ link.label }}</span><strong>{{ link.count }}</strong></a>{% else %}<span>Aucune autre page active pour le moment.</span>{% endfor %}
+        </div>
+      </div>
+      {% if seo_landing.secondary_links %}
+      <div class="seo-link-group">
+        <h3>{{ seo_landing.secondary_title }}</h3>
+        <div class="seo-link-list">{% for link in seo_landing.secondary_links %}<a href="{{ link.url }}"><span>{{ link.label }}</span><strong>{{ link.count }}</strong></a>{% endfor %}</div>
+      </div>
+      {% endif %}
+    </article>
+    <aside class="seo-guide-card">
+      <span class="eyebrow">Guides utiles</span>
+      <h2>Préparer votre participation</h2>
+      {% for link in seo_landing.guide_links %}<a href="{{ link.url }}">{{ link.label }} <span>→</span></a>{% endfor %}
+    </aside>
+  </div>
+  <div class="container seo-faq">
+    <span class="eyebrow">Questions fréquentes</span>
+    <h2>{{ seo_landing.faq_heading or ('Questions sur les ventes en ' ~ seo_landing.label) }}</h2>
+    <div class="seo-faq-grid">
+      {% for item in seo_landing.faq %}<details><summary>{{ item.question }}</summary><p>{{ item.answer }}</p></details>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="value-section">
+  <div class="container">
+    <div class="section-heading"><div><span class="eyebrow">Principe</span><h2>Un index de ventes, jamais une copie de catalogues</h2></div></div>
+    <div class="value-grid">
+      <article><strong>01</strong><h3>Recherche unifiée</h3><p>Mêmes filtres pour toutes les sources, sans changer de plateforme.</p></article>
+      <article><strong>02</strong><h3>Dédoublonnage</h3><p>Une vente annoncée sur plusieurs sites reste une seule fiche avec plusieurs liens.</p></article>
+      <article><strong>03</strong><h3>Données minimales</h3><p>Titre, date, ville, organisateur, catégorie, format et lien officiel.</p></article>
+      <article><strong>04</strong><h3>Source visible</h3><p>Chaque résultat conduit vers l’organisateur ou la plateforme d’origine.</p></article>
+    </div>
+  </div>
+</section>
+{% endblock %}

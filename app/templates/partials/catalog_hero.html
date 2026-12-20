@@ -1,0 +1,19 @@
+<section class="hero catalog-hero{% if is_brocante %} brocante-hero{% elif compact_hero %} hero-compact{% endif %}">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      {% if is_brocante and local_landing %}<nav class="breadcrumb"><a href="/brocantes">Brocantes</a><span>›</span><span>{{ local_landing.label }}</span></nav>{% endif %}
+      <span class="eyebrow">{% if is_brocante %}Sorties et chine{% elif compact_hero %}Explorer les ventes{% else %}Moteur de recherche indépendant{% endif %}</span>
+      <h1>{% if is_brocante and request.url.path == '/brocantes' %}<span class="catalog-title-line">Brocantes et</span> <span class="catalog-title-line">vide-greniers</span>{% elif is_brocante %}{{ brocante_heading }}{% elif compact_hero and request.url.path == '/' %}Résultats de votre recherche{% elif request.url.path == '/' %}<span class="catalog-title-line">Ventes aux</span> <span class="catalog-title-line">enchères</span>{% else %}{{ page_title }}{% endif %}</h1>
+      <p>{% if is_brocante %}{{ brocante_intro }}{% else %}{{ page_intro }}{% endif %}</p>
+      <div class="trust-row"><span>Dates et lieux</span><span>Redirection vers la source</span><span>Mise à jour planifiée</span></div>
+    </div>
+    <div class="hero-stat">
+      <small class="hero-stat-kicker"><i aria-hidden="true"></i>{% if not is_brocante or (last_run and last_run.status == 'success') %}Données actualisées{% else %}Suivi des données{% endif %}</small>
+      <div class="hero-stat-total"><strong>{{ total if is_brocante else stats.active }}</strong><span>{% if is_brocante %}événement{% if total != 1 %}s{% endif %} dans cette sélection{% else %}ventes actives référencées{% endif %}</span></div>
+      <div class="hero-stat-footer">
+        {% if is_brocante %}<a href="#source-brocantes">DATAtourisme</a><a href="#territoires">Près de chez vous →</a>{% else %}<a href="/sources">{{ stats.sources }} source{% if stats.sources != 1 %}s{% endif %} connectée{% if stats.sources != 1 %}s{% endif %}</a><a href="/observatoire">Observatoire →</a>{% endif %}
+      </div>
+      <small class="hero-update">{% if is_brocante %}{% if last_run and last_run.status == 'success' %}Données vérifiées le {{ last_run.finished_at|datetime_fr }}{% elif source_ready %}Première collecte en cours{% else %}Alimentation DATAtourisme en attente d’activation{% endif %}{% else %}Dernière mise à jour : {% if last_update_at %}{{ last_update_at|datetime_fr }}{% else %}en attente{% endif %}{% endif %}</small>
+    </div>
+  </div>
+</section>

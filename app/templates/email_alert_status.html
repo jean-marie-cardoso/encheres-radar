@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">Alerte email</span>
+{% if action == 'confirmation' %}
+  <h1>{% if success %}Alerte activée{% else %}Lien invalide ou déjà utilisé{% endif %}</h1>
+  <p>{% if success %}Vous recevrez au maximum un email par semaine.{% else %}Refaites une demande depuis la page des alertes.{% endif %}</p>
+{% else %}
+  <h1>{% if success %}Alerte supprimée{% else %}Lien invalide ou déjà utilisé{% endif %}</h1>
+  <p>{% if success %}Votre adresse et les filtres associés ont été supprimés.{% else %}Cette alerte n’existe plus.{% endif %}</p>
+{% endif %}
+<a class="button button-primary" href="/">Retour aux ventes</a></div></section>
+{% endblock %}

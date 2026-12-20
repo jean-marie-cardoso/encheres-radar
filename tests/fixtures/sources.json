@@ -1,0 +1,10 @@
+[
+  {
+    "key": "test-source",
+    "name": "Source de test interne",
+    "connector": "demo",
+    "enabled": true,
+    "rights_basis": "demo",
+    "note": "Jeu utilisé uniquement par les tests automatisés."
+  }
+]

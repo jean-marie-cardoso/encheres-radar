@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">Kit partenaire</span><h1>Badge « Vu sur Enchères Radar »</h1><p>Un lien simple pour indiquer que vos ventes peuvent être découvertes dans notre moteur de recherche.</p></div></section>
+<section class="page-section"><div class="container partner-kit-grid">
+  <article class="prose-card partner-kit-main">
+    <span class="eyebrow">Aperçu</span><h2>Badge prêt à utiliser</h2>
+    <div class="partner-badge-preview"><a href="https://encheresradar.fr"><img src="/static/badges/vu-sur-encheres-radar.svg" alt="Vu sur Enchères Radar" width="240" height="64"></a></div>
+    <h2>Code HTML</h2><p>Copiez ce code dans une page partenaires, presse ou liens utiles.</p>
+    <textarea class="partner-code" rows="5" readonly aria-label="Code HTML du badge">{{ badge_html }}</textarea>
+    <p class="partner-note">Le badge est hébergé par Enchères Radar. Il n'utilise aucun script ni service externe.</p>
+  </article>
+  <aside class="prose-card partner-email-card">
+    <span class="eyebrow">Message proposé</span><h2>Demande de lien retour</h2>
+    <p><strong>Objet : Enchères Radar référence vos ventes</strong></p>
+    <p>Bonjour,</p>
+    <p>Enchères Radar référence certaines de vos ventes avec des informations factuelles minimales et renvoie toujours vers votre annonce officielle.</p>
+    <p>Si vous le souhaitez, vous pouvez ajouter sur votre site le badge « Vu sur Enchères Radar » avec un lien vers <a href="https://encheresradar.fr">encheresradar.fr</a>. Le code est disponible sur cette page.</p>
+    <p>Merci,<br>L’équipe Enchères Radar</p>
+  </aside>
+</div></section>
+{% endblock %}
