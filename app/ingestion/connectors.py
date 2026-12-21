@@ -384,16 +384,29 @@ def _french_date_variants(raw_value: object, mode: str) -> list[tuple[str, str]]
     if not value:
         return []
     pattern = re.compile(
-        rf"(?P<day1>\d{{1,2}})(?:er)?\s+(?P<join>et|au)\s+"
-        rf"(?P<day2>\d{{1,2}})(?:er)?\s+(?P<month>{_FRENCH_MONTH_PATTERN})\s+"
-        r"(?P<year>\d{4})",
+        rf"(?<!\d)(?P<day1>\d{{1,2}})(?:er)?\s+"
+        rf"(?:(?P<month1>{_FRENCH_MONTH_PATTERN})\s+(?:(?P<year1>\d{{4}})\s+)?)?"
+        rf"(?P<join>et|au)\s+(?P<day2>\d{{1,2}})(?:er)?\s+"
+        rf"(?P<month>{_FRENCH_MONTH_PATTERN})\s+(?P<year>\d{{4}})\b",
         flags=re.IGNORECASE,
     )
     match = pattern.search(value)
     if not match:
         return [(value, "")]
-    first = f"{match.group('day1')} {match.group('month')} {match.group('year')}"
-    second = f"{match.group('day2')} {match.group('month')} {match.group('year')}"
+    month = match["month1"] or match["month"]
+    year = int(match["year1"] or match["year"])
+    first = f"{match['day1']} {month} {year}"
+    second = f"{match['day2']} {match['month']} {match['year']}"
+    start, end = parse_datetime(first), parse_datetime(second)
+    if not start or not end:
+        raise ValueError(f"Date de vente invalide : {value}")
+    # « 30 décembre au 2 janvier 2027 » commence en 2026.
+    if not match["year1"] and to_paris(start).month > to_paris(end).month:
+        first = f"{match['day1']} {month} {year - 1}"
+        start = parse_datetime(first)
+    # La validation isole une période inversée sans bloquer les autres ventes.
+    if not start:
+        raise ValueError(f"Date de vente invalide : {value}")
     if mode == "french_list" or match.group("join").lower() == "et":
         return [(first, ""), (second, "")]
     return [(first, f"{second} 23:59")]

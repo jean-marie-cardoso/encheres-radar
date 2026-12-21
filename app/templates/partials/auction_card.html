@@ -1,5 +1,8 @@
+{% set dated = repeated_sale_titles is defined and auction.title in repeated_sale_titles %}
+{% set sale_date = auction.start_at|sale_date(auction.start_time_known) %}
+{% set card_title = auction.title ~ ' · ' ~ date_label(auction) ~ ' · ' ~ sale_date if dated else auction.title %}
 <article class="auction-card" data-auction-card data-auction-id="{{ auction.id }}">
-  <button class="favorite-button" type="button" data-favorite-id="{{ auction.id }}" data-favorite-title="{{ auction.title }}" aria-label="Ajouter aux favoris" aria-pressed="false">♡</button>
+  <button class="favorite-button" type="button" data-favorite-id="{{ auction.id }}" data-favorite-title="{{ card_title }}" aria-label="Ajouter aux favoris" aria-pressed="false">♡</button>
   {% set category_slug = auction.category|slugify %}
   {% set category_images = {
     'art': 'art-et-mobilier.webp',
@@ -21,7 +24,7 @@
   } %}
   {% set category_image = category_images.get(category_slug, 'ventes-publiques.webp') %}
   {% if auction.id % 2 %}{% set category_image = category_image|replace('.webp', '-v2.webp') %}{% endif %}
-  <a class="card-visual category-{{ auction.category|slugify }}" href="/encheres/{{ auction.id }}/{{ auction.slug }}" aria-label="Voir {{ auction.title }}">
+  <a class="card-visual category-{{ auction.category|slugify }}" href="/encheres/{{ auction.id }}/{{ auction.slug }}" aria-label="Voir {{ card_title }}">
     <img class="category-illustration" src="/static/images/categories/{{ category_image }}?v=20261010-1" alt="" width="720" height="720" loading="lazy" decoding="async">
     <span class="auction-illustration-label">Illustration</span>
     <span class="category-name">{{ auction.category }}</span>
@@ -30,9 +33,9 @@
   <div class="card-body">
     <div class="card-meta">
       <span class="mode mode-{{ auction.auction_type }}">{{ mode_labels.get(auction.auction_type, 'Vente') }}</span>
-      <span>{{ date_label(auction) }} : {{ auction.start_at|sale_date(auction.start_time_known) }}</span>
+      {% if not dated %}<span>{{ date_label(auction) }} : {{ sale_date }}</span>{% endif %}
     </div>
-    <h2><a href="/encheres/{{ auction.id }}/{{ auction.slug }}">{{ auction.title }}</a></h2>
+    <h2><a href="/encheres/{{ auction.id }}/{{ auction.slug }}">{{ auction.title }}{% if dated %}<span class="sale-session">{{ date_label(auction) }} · {{ sale_date }}</span>{% endif %}</a></h2>
     {% if auction.house_name %}<p class="card-organizer"><span>Organisateur</span> {{ auction.house_name }}</p>{% endif %}
     <p class="card-location">
       {% if distances is defined and auction.id in distances %}<span class="distance-label">À {{ distances[auction.id]|round|int }} km à vol d’oiseau</span>{% endif %}
@@ -41,7 +44,6 @@
     </p>
     {% set active_sources = auction.listings|selectattr('is_active')|list %}
     {% set primary_source = active_sources|first %}
-    {% if repeated_sale_titles is defined and auction.title in repeated_sale_titles and primary_source and primary_source.external_id %}<p class="source-reference">Référence source : {{ primary_source.external_id }}</p>{% endif %}
     <div class="card-footer">
       <span>{{ active_sources|length }} source{% if active_sources|length > 1 %}s{% endif %}</span>
       {% if primary_source %}<a href="{{ primary_source.source_url }}" target="_blank" rel="noopener noreferrer nofollow">Ouvrir la source</a>{% endif %}

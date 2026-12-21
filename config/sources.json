@@ -51,6 +51,14 @@
     "commercial_use_status": "unknown",
     "url": "https://agrasc.gouv.fr/ventes-aux-encheres",
     "item_selector": ".view-id-liste_ventes_immobilieres .card-vente-immo",
+    "date_conflicts": [
+      {
+        "url": "https://lesnotairesdutrocadero.fr/appel_d_offre/domaine-dexception-antibes/",
+        "start": "2026-09-18",
+        "end": "2027-05-20",
+        "reason": "Cap d’Antibes : le notaire indique une clôture des offres le 20 novembre 2026 et l’AGRASC une fin le 20 mai 2027. Vérifier avant publication."
+      }
+    ],
     "max_pages": 1,
     "date_expansion": "french_range",
     "complete_snapshot": true,

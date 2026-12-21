@@ -1,7 +1,7 @@
 {% set is_brocante = request.url.path.startswith('/brocantes') %}
 {% set advanced_open = filters.q or filters.type or filters.category or (filters.region and not local_landing|default(false)) or sort != 'date' or (filters.near and filters.radius != '50') %}
 <form class="search-panel search-panel-simple" action="{% if is_brocante %}/brocantes{% else %}/{% endif %}" method="get" role="search" aria-label="{% if is_brocante %}Filtrer les brocantes{% else %}Filtrer les ventes{% endif %}">
-  {% if filters.city %}<input type="hidden" name="city" value="{{ filters.city }}">{% endif %}
+  {% if filters.city and not empty_city %}<input type="hidden" name="city" value="{{ filters.city }}">{% endif %}
   {% if filters.department %}<input type="hidden" name="department" value="{{ filters.department }}">{% endif %}
   {% if filters.day %}<input type="hidden" name="day" value="{{ filters.day }}">{% endif %}
   {% if filters.horizon %}<input type="hidden" name="horizon" value="{{ filters.horizon }}">{% endif %}
@@ -27,5 +27,5 @@
       <label><span>Trier</span><select name="sort"><option value="newest"{% if sort == 'newest' %} selected{% endif %}>Ajouts récents</option><option value="distance"{% if sort == 'distance' %} selected{% endif %}{% if not (distances if is_brocante else distance_available) %} disabled{% endif %}>Les plus proches</option><option value="date"{% if sort == 'date' %} selected{% endif %}>Prochaines dates</option></select></label>
     </div>
   </details>
-  <p class="search-location-hint" id="nearbyHint">{% if filters.near %}Rayon de {{ filters.radius }} km à vol d’oiseau autour du centre-ville.{% elif local_landing|default(false) %}Recherche limitée à {{ local_landing.label }}.{% elif filters.department %}Un département est sélectionné. Utilisez « Tout effacer » pour élargir la recherche.{% elif filters.region %}Recherche limitée à {{ filters.region }}.{% elif filters.city %}Ville sélectionnée : {{ filters.city }}.{% else %}Saisissez une ville ou un code postal pour chercher dans un rayon de 50 km par défaut.{% endif %}</p>
+  <p class="search-location-hint" id="nearbyHint">{% if filters.near %}Rayon de {{ filters.radius }} km à vol d’oiseau autour du centre-ville.{% elif local_landing|default(false) %}Recherche limitée à {{ local_landing.label }}.{% elif filters.department %}Un département est sélectionné. Utilisez « Tout effacer » pour élargir la recherche.{% elif filters.region %}Recherche limitée à {{ filters.region }}.{% elif filters.city and not empty_city %}Ville sélectionnée : {{ filters.city }}.{% else %}Saisissez une ville ou un code postal pour chercher dans un rayon de 50 km par défaut.{% endif %}</p>
 </form>

@@ -1,7 +1,7 @@
 <div class="quick-search" aria-label="Raccourcis de recherche">
   <span>En un clic</span>
   {% for link in quick_links %}<a href="{{ link.url }}" {% if link.active %}aria-current="true" class="is-active"{% endif %}>{{ link.label }}</a>{% endfor %}
-  {% if request.url.path == "/" %}<a href="#nearbyPlace">Choisir une ville</a>{% endif %}
+  {% if request.url.path == "/" %}<a href="/villes">Toutes les villes</a><a href="/regions">Régions</a>{% endif %}
   <button type="button" data-locate-me hidden aria-describedby="geolocationHint">Autour de moi</button>
   <small id="geolocationHint">Localisation sur demande uniquement, ou saisissez une ville.</small>
 </div>

@@ -213,7 +213,8 @@ def normalize_text(value: str) -> str:
 UNKNOWN_CITIES = {"", "adresse non renseignee", "ville non renseignee", "non renseigne",
                   "non renseignee", "lieu non renseigne", "adresse a venir", "lieu a definir",
                   "a definir", "a confirmer", "non precise", "non precisee", "inconnu", "inconnue",
-                  "en ligne", "internet", "online", "france", "nc", "n c"}
+                  "en ligne", "internet", "online", "france", "nc", "n c",
+                  "lieu tenu secret", "lieu secret", "multi sites", "multisites"}
 
 
 def clean_city(value: str) -> str:

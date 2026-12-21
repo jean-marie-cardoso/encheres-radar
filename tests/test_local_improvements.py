@@ -206,13 +206,14 @@ def test_enriching_a_title_preserves_dedup_identity_and_old_link_redirect(local_
 
 def test_permanent_city_survives_without_any_sale(local_site):
     client, _ = local_site
-    for slug in ("montpellier", "lorient", "tours", "lyon"):
+    for slug in ("montpellier", "lorient", "tours", "lyon", "nice", "belfort", "paris"):
         response = client.get(f"/ville/{slug}")
         assert response.status_code == 200
         soup = BeautifulSoup(response.text, "html.parser")
         assert soup.select_one('link[rel="canonical"]')["href"] == f"http://testserver/ville/{slug}"
         assert "noindex" not in soup.select_one('meta[name="robots"]')["content"]
-        assert soup.find("a", string="Voir les ventes à 50 km")
+        assert soup.find("a", string="Élargir à 100 km")
+        assert "radius=100" in soup.find("a", string="Élargir à 100 km")["href"]
         assert f"/ville/{slug}</loc>" in client.get("/sitemap.xml").text
         assert f'href="/ville/{slug}"' in client.get("/villes").text
     assert client.get("/ville/inconnue").status_code == 404
@@ -239,6 +240,7 @@ def test_pagination_canonical_and_out_of_range(local_site, monkeypatch):
 @pytest.mark.parametrize('count', [0, 1, 2, 3])
 @pytest.mark.parametrize('path,region', [
     ('/ville/paris', 'Île-de-France'),
+    ('/ville/creteil', 'Île-de-France'),
     ('/region/bourgogne-franche-comte', 'Bourgogne-Franche-Comté'),
     ('/region/provence-alpes-cote-d-azur', 'Provence-Alpes-Côte d’Azur'),
     ('/categorie/collections', 'Île-de-France'),
@@ -250,7 +252,7 @@ def test_auction_landing_indexing_matches_active_inventory(local_site, count, pa
         for index in range(max(count, 1)):
             _, auction = upsert_payload(db, AuctionPayload(
                 source_key='seo-test', source_name='Test',
-                title='Vente de collections', category='Collections', city='Paris',
+                title='Vente de collections', category='Collections', city='Créteil' if path == '/ville/creteil' else 'Paris',
                 region=region, house_name='Maison test',
                 start_at=now + timedelta(days=index + 2),
                 source_url=f'https://example.test/seo/{index}', external_id=str(index),
@@ -264,10 +266,11 @@ def test_auction_landing_indexing_matches_active_inventory(local_site, count, pa
     soup = BeautifulSoup(response.text, 'html.parser')
     expected = 'http://testserver' + path
     assert soup.select_one('link[rel="canonical"]')['href'] == expected
-    assert ('noindex' not in soup.select_one('meta[name="robots"]')['content']) == (count > 0)
+    indexable = count > 0 or path == '/ville/paris'
+    assert ('noindex' not in soup.select_one('meta[name="robots"]')['content']) == indexable
     assert 'noindex' not in response.headers.get('x-robots-tag', '')
     sitemap = client.get('/sitemap.xml').text
-    assert (f'<loc>{expected}</loc>' in sitemap) == (count > 0)
+    assert (f'<loc>{expected}</loc>' in sitemap) == indexable
     if count:
         assert 'Questions sur les ventes' in response.text or 'Questions fréquentes' in response.text
     filtered = client.get(path + '?sort=date')

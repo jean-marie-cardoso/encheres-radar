@@ -49,7 +49,7 @@ from app.utils import FRENCH_DEPARTMENTS_BY_REGION, clean_city, ensure_utc, form
 
 settings = get_settings()
 BASE_DIR = Path(__file__).resolve().parent
-STYLESHEET_VERSION = "20261028-local-seo"
+STYLESHEET_VERSION = "20261221-local"
 mimetypes.add_type("image/webp", ".webp")
 
 
@@ -344,6 +344,14 @@ def _conditions(
     return conditions
 
 
+def _repeated_titles(db: Session) -> set[str]:
+    # Même intitulé sur toutes les pages, quelle que soit la pagination.
+    return set(db.scalars(
+        select(Auction.title).where(*_conditions()).group_by(Auction.title)
+        .having(func.count(Auction.id) > 1)
+    ))
+
+
 def _listing_context(
     request: Request,
     db: Session,
@@ -549,7 +557,7 @@ def _listing_context(
     return _base_context(
         request,
         auctions=auctions,
-        repeated_sale_titles={title for title, count in Counter(auction.title for auction in auctions).items() if count > 1},
+        repeated_sale_titles=_repeated_titles(db),
         sort=sort, distances=distances, distance_available=bool(sort_place),
         compact_hero=request.url.path != "/" or bool(query) or page > 1,
         total=total,
@@ -872,7 +880,7 @@ def region_page(request: Request, region_slug: str, page: int = 1, db: Session =
         "kind": "région", "label": region,
         "description": region_description(region),
         "related_title": "Villes actuellement représentées",
-        "related_links": [{"url": f"/ville/{slugify(name)}", "label": name, "count": count} for name, count in top_cities],
+        "related_links": [{"url": f"/ville/{slugify(name)}", "label": name, "count": count} for name, count in top_cities if clean_city(name)],
         "secondary_title": "Catégories actives dans la région",
         "secondary_links": [{"url": f"/categorie/{slugify(name)}", "label": name, "count": count} for name, count in top_categories],
         "guide_links": [
@@ -938,6 +946,11 @@ def city_page(request: Request, city_slug: str, page: int = 1, db: Session = Dep
         + f" {organizers} organisateur{'s' if organizers != 1 else ''} "
           f"{'sont' if organizers != 1 else 'est'} actuellement identifié{'s' if organizers != 1 else ''}."
     )
+    if not city_total:
+        description = (
+            f"Aucune vente annoncée à {city} pour le moment. "
+            "Les prochaines dates apparaîtront ici dès leur publication par les organisateurs."
+        )
     seo_landing = {
         "kind": "ville", "label": city,
         "heading": f"Comprendre les ventes aux enchères à {city}",
@@ -968,16 +981,26 @@ def city_page(request: Request, city_slug: str, page: int = 1, db: Session = Dep
         request, db, city=city_values, page=page,
         page_title=("Prochaines ventes aux enchères à Lyon – Calendrier"
                     if city_slug == "lyon" else f"Ventes aux enchères à {city}"),
-        page_intro=f"Les ventes à venir actuellement annoncées à {city}, avec redirection vers chaque source officielle.",
-        meta_description=f"Découvrez les ventes aux enchères à venir à {city}. Dates, catégories, organisateurs et liens directs vers les annonces officielles.",
+        page_intro=f"Dates, organisateurs et annonces officielles à {city}." if city_total else description,
+        meta_description=(f"Découvrez les ventes aux enchères à venir à {city}. Dates, catégories, organisateurs et liens directs vers les annonces officielles."
+                          if city_total else description),
         seo_landing=seo_landing if city_total >= 1 or permanent else None,
     )
     context["noindex"] = context["noindex"] or (not permanent and context["total"] < 1)
     context["show_dates_first"] = city_slug == "lyon"
-    if permanent:
+    if permanent and not city_total:
+        context["empty_city"] = city
         if db.scalar(select(Auction.id).where(active, active_listing, Auction.region == permanent[1]).limit(1)):
             context["local_region_url"] = f"/region/{slugify(permanent[1])}"
         context["local_nearby_url"] = "/?" + urlencode({"near": city, "radius": "50"}) + "#ventes"
+        # Sélection distincte du total, de la carte et du flux de la ville.
+        place = resolve_place(city)
+        distances = nearby_distances(db, place, 50) if place else {}
+        context["nearby_distances"] = distances
+        context["nearby_sales"] = db.scalars(
+            select(Auction).where(active, active_listing, Auction.id.in_(distances))
+            .order_by(Auction.start_at, Auction.id).limit(4)
+        ).all() if distances else []
     return templates.TemplateResponse(request, "home.html", context)
 
 
@@ -1102,6 +1125,7 @@ def auction_detail(request: Request, auction_id: int, slug: str, db: Session = D
         auction=auction,
         organizer_url=(event_jsonld.get("organizer") or {}).get("url", ""),
         itinerary_url=itinerary_url(auction.venue_name, clean_city(auction.city), auction.postal_code) if auction.auction_type != "online" else "",
+        repeated_sale_titles=_repeated_titles(db),
         similar=similar,
         same_city=same_city,
         last_verified_at=last_verified_at,
@@ -2101,7 +2125,8 @@ def admin_sources(authorization: str | None = Header(None), db: Session = Depend
             "source_key": issue.source_key,
             "source_name": issue.source_name,
             "severity": "critical" if issue.severity == "block" else "warning",
-            "title": "Lien source bloqué" if issue.severity == "block" else "Lien source à contrôler",
+            "title": ("Dates à vérifier" if issue.code in {"invalid_date_range", "date_conflict"}
+                      else "Lien source bloqué" if issue.severity == "block" else "Lien source à contrôler"),
             "message": issue.message,
             "last_error": "",
             "source_url": issue.source_url,

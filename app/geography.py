@@ -5,6 +5,7 @@ champs nom, code, codesPostaux, centre, population (Licence Ouverte).
 """
 from functools import lru_cache
 import json
+import re
 from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
 
@@ -60,6 +61,19 @@ def resolve_search_place(query: str):
         matches = [row for row in communes() if key in row["postal"]]
         return matches[0] if len(matches) == 1 else None
     return resolve_place(key)
+
+
+def auction_place(city: str, postal: str = "") -> tuple[str, str]:
+    """Distingue commune, code postal et libellé de plusieurs sites."""
+    city = clean_city(city)
+    if " / " in city:
+        return "", postal
+    prefix = re.fullmatch(r"(\d{5})\s+(.+)", city)
+    if prefix and resolve_place(prefix[2], prefix[1]):
+        return prefix[2], prefix[1]
+    if normalize_text(city) == "cap d antibes" and postal in {"", "06", "06160"}:
+        return "Antibes", "06160"
+    return city, postal
 
 
 def distance_km(lat1, lon1, lat2, lon2):

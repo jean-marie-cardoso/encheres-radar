@@ -49,6 +49,9 @@ def category_description(category: str) -> str:
 
 # Pilote Search Console : ces calendriers restent utiles entre deux ventes.
 PERMANENT_AUCTION_CITIES = {
+    "belfort": ("Belfort", "Bourgogne-Franche-Comté"),
+    "nice": ("Nice", "Provence-Alpes-Côte d’Azur"),
+    "paris": ("Paris", "Île-de-France"),
     "lorient": ("Lorient", "Bretagne"),
     "lyon": ("Lyon", "Auvergne-Rhône-Alpes"),
     "montpellier": ("Montpellier", "Occitanie"),

@@ -5,6 +5,12 @@
 
 <section class="search-zone" id="recherche" aria-label="Rechercher des ventes">
   <div class="container">
+    {% if empty_city %}
+    <details class="local-search">
+      <summary>Rechercher autour d’une autre ville</summary>
+      {% include "partials/search_form.html" %}
+    </details>
+    {% else %}
     {% include "partials/search_form.html" %}
     {% include "partials/quick_search.html" %}
     {% if location_error %}<div class="location-error" role="status"><p>{{ location_error }}</p>
@@ -28,6 +34,7 @@
       <div data-selection-count="hybrid"><strong>{{ selection_counts.hybrid }}</strong><span>hybride{% if selection_counts.hybrid != 1 %}s{% endif %}</span></div>
       <a href="/observatoire">Voir l’observatoire →</a>
     </div>
+    {% endif %}
   </div>
 </section>
 
@@ -82,8 +89,9 @@
 <div class="container">{% include "partials/local_dates.html" %}</div>
 {% endif %}
 
-<section class="results-section" id="ventes">
+<section class="results-section{% if empty_city %} local-results{% endif %}" id="ventes">
   <div class="container">
+    {% if not empty_city %}
     <div class="section-heading">
       <div>
         <span class="eyebrow">Calendrier unifié</span>
@@ -113,6 +121,7 @@
       <p class="map-note">Un point par ville ; le nombre indique plusieurs ventes. Les ventes uniquement en ligne ou sans lieu restent visibles dans la liste. Certaines positions indiquent seulement le centre de la ville.</p>
     </section>
 
+    {% endif %}
     <div class="content-layout" id="listView">
       <div>
         {% if auctions %}
@@ -129,6 +138,30 @@
           <p>Utilisez le cœur sur une vente pour la conserver dans ce navigateur.</p>
           <button class="button button-secondary" type="button" data-show-all-results>Revenir à toutes les ventes</button>
         </div>
+        {% elif empty_city %}
+        <section class="local-options" aria-labelledby="local-options-title">
+          <span class="eyebrow">Autour de {{ empty_city }}</span>
+          <h2 id="local-options-title">{% if nearby_sales %}Prochaines ventes dans un rayon de 50 km{% else %}Aucune vente dans un rayon de 50 km{% endif %}</h2>
+          {% if nearby_sales %}
+          <ul>
+            {% for sale in nearby_sales %}
+            <li><a href="/encheres/{{ sale.id }}/{{ sale.slug }}">
+              <span><strong>{{ sale.title }}</strong>
+              <small>{{ date_label(sale) }} · {{ sale.start_at|sale_date(sale.start_time_known) }} · {{ mode_labels.get(sale.auction_type, 'Vente') }}</small></span>
+              <span class="local-distance">{{ nearby_distances[sale.id]|round|int }} km →</span>
+            </a></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p>Consultez les autres villes ou suivez les nouvelles dates avec le flux RSS.</p>
+          {% endif %}
+          <div class="local-actions">
+            {% if nearby_sales %}<a class="button button-primary" href="{{ local_nearby_url }}">Voir les ventes à 50 km</a>
+            {% else %}<a class="button button-primary" href="/?near={{ empty_city|urlencode }}&amp;radius=100#ventes">Élargir à 100 km</a>{% endif %}
+            {% if local_region_url %}<a class="button button-secondary" href="{{ local_region_url }}">Voir la région</a>{% endif %}
+            <a class="button button-secondary" href="/villes">Autres villes</a>
+          </div>
+        </section>
         {% else %}
         <div class="empty-state">
           <h2>Aucune vente référencée pour le moment</h2>
@@ -138,13 +171,8 @@
             {% for option in alternatives %}<a class="button button-secondary" href="{{ option.url }}">{{ option.label }} — {{ option.count }} vente{% if option.count != 1 %}s{% endif %}</a>{% endfor %}
           </div>
           {% endif %}
-            {% if local_nearby_url %}
-          <a class="button button-primary" href="{{ local_nearby_url }}">Voir les ventes à 50 km</a>
-          {% if local_region_url %}<a class="button button-secondary" href="{{ local_region_url }}">Voir les ventes de la région</a>{% endif %}
-          {% else %}
           <p>Les maisons de ventes peuvent proposer gratuitement une vente avec son lien officiel.</p>
           <a class="button button-primary" href="/proposer-une-vente">Proposer une vente</a>
-          {% endif %}
         </div>
         {% endif %}
 
@@ -196,10 +224,14 @@
       {% if not show_dates_first %}{% include "partials/local_dates.html" %}{% endif %}
       <p>Enchères Radar affiche seulement des informations factuelles minimales. Pour participer, vérifier les frais ou consulter les lots, ouvrez toujours la source officielle.</p>
       <div class="seo-link-group">
+        {% if empty_city %}<h3>Explorer les ventes</h3>
+        <div class="seo-link-list"><a href="/villes">Toutes les villes</a><a href="/regions">Toutes les régions</a></div>
+        {% else %}
         <h3>{{ seo_landing.related_title }}</h3>
         <div class="seo-link-list">
           {% for link in seo_landing.related_links %}<a href="{{ link.url }}"><span>{{ link.label }}</span><strong>{{ link.count }}</strong></a>{% else %}<span>Aucune autre page active pour le moment.</span>{% endfor %}
         </div>
+        {% endif %}
       </div>
       {% if seo_landing.secondary_links %}
       <div class="seo-link-group">

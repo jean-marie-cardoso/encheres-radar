@@ -19,7 +19,7 @@ from app.config import get_settings
 from app.auction_times import day_end
 from app.auction_titles import descriptive_auction_title
 from app.database import SessionLocal
-from app.geography import resolve_place
+from app.geography import auction_place, resolve_place
 from app.ingestion.connectors import run_connector
 from app.ingestion.types import AuctionPayload
 from app.publication import content_state
@@ -136,7 +136,7 @@ def _merge_text(current: str, incoming: str) -> str:
 
 
 def upsert_payload(db: Session, payload: AuctionPayload, seen_at: datetime) -> tuple[str, Auction]:
-    payload.city = clean_city(payload.city)
+    payload.city, payload.postal_code = auction_place(payload.city, payload.postal_code)
     if not payload.city:
         payload.latitude = payload.longitude = None
     category = (payload.category or "Divers").strip()
@@ -162,12 +162,12 @@ def upsert_payload(db: Session, payload: AuctionPayload, seen_at: datetime) -> t
     public_title = descriptive_auction_title(payload.title, category, payload.city, neutral_title)
     auction = db.scalar(select(Auction).where(Auction.dedup_key == dedup_key))
     if auction is None:
-        # Conserver la fiche quand le lieu manquant est nettoyé, même URL/date.
+        # Une normalisation du lieu ne doit pas changer l'identifiant de la fiche.
         auction = db.scalar(select(Auction).join(AuctionListing).where(
             AuctionListing.source_key == payload.source_key,
             AuctionListing.source_url == payload.source_url,
             Auction.start_at == payload.start_at,
-            Auction.city == "",
+            or_(Auction.city == "", Auction.city == payload.city),
         ))
         if auction is not None:
             auction.dedup_key = dedup_key
@@ -440,11 +440,19 @@ def clean_unknown_cities() -> int:
     with SessionLocal() as db:
         corrected = 0
         for auction in db.scalars(select(Auction).where(Auction.city != "")):
-            if clean_city(auction.city):
+            city, postal = auction_place(auction.city, auction.postal_code)
+            if (city, postal) == (auction.city, auction.postal_code):
                 continue
-            auction.city = ""
-            auction.latitude = auction.longitude = None
-            auction.title = f"Vente — {auction.category}" if auction.category else "Vente aux enchères"
+            suffix = " — " + auction.city
+            if auction.title.endswith(suffix):
+                auction.title = auction.title.removesuffix(suffix) + (" — " + city if city else "")
+            auction.city, auction.postal_code = city, postal
+            place = resolve_place(city, postal)
+            if place:
+                auction.latitude, auction.longitude = str(place["lat"]), str(place["lon"])
+                auction.region = auction.region or infer_french_region(postal, city)
+            elif not city:
+                auction.latitude = auction.longitude = None
             auction.updated_at = utcnow()
             corrected += 1
         db.commit()

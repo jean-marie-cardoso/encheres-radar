@@ -63,6 +63,16 @@ def extract_explicit_url_dates(url: str) -> set[date]:
 
 
 def validate_payload_source_date(payload: AuctionPayload, source: dict) -> PayloadValidationIssue | None:
+    if payload.end_at and not payload.end_is_estimated:
+        end = to_paris(payload.end_at)
+        start = to_paris(payload.start_at)
+        if end.date() < start.date() or (payload.start_time_known and payload.end_time_known and end < start):
+            return PayloadValidationIssue("invalid_date_range", "La fin précède le début.", end.date())
+        # Une divergence documentée ne bloque que la période concernée.
+        for conflict in source.get("date_conflicts", []):
+            if (payload.source_url == conflict["url"] and end.date().isoformat() == conflict["end"]
+                    and start.date().isoformat() == conflict["start"]):
+                return PayloadValidationIssue("date_conflict", conflict["reason"], end.date())
     if str(source.get("source_url_date_policy", "block")).lower() == "ignore":
         return None
     url_dates = extract_explicit_url_dates(payload.source_url)
