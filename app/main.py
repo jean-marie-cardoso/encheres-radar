@@ -44,7 +44,10 @@ from app.models import (
     PrivacyRequest, SourceRun,
     SourceValidationIssue,
 )
-from app.seo_content import PERMANENT_AUCTION_CITIES, category_description, region_description
+from app.seo_content import (
+    CATEGORY_DESCRIPTIONS, PERMANENT_AUCTION_CITIES, REGION_DESCRIPTIONS,
+    category_description, region_description,
+)
 from app.utils import FRENCH_DEPARTMENTS_BY_REGION, clean_city, ensure_utc, format_fr_datetime, parse_datetime, slugify, to_paris, utcnow
 
 settings = get_settings()
@@ -809,16 +812,17 @@ def brocante_calendar(event_id: int, db: Session = Depends(get_db)):
                     headers={"Content-Disposition": f'attachment; filename="brocante-{event.id}.ics"'})
 
 
-def _resolve_distinct_slug(db: Session, column, wanted_slug: str) -> str | None:
+def _resolve_distinct_slug(db: Session, column, wanted_slug: str, known_labels=()) -> str | None:
     for value in db.scalars(select(column).where(column != "").distinct()).all():
         if slugify(value) == wanted_slug:
             return value
-    return None
+    # Les guides et bilans mensuels restent en ligne après la dernière vente.
+    return next((label for label in known_labels if slugify(label) == wanted_slug), None)
 
 
 @app.get("/categorie/{category_slug}", response_class=HTMLResponse)
 def category_page(request: Request, category_slug: str, page: int = 1, db: Session = Depends(get_db)):
-    category = _resolve_distinct_slug(db, Auction.category, category_slug)
+    category = _resolve_distinct_slug(db, Auction.category, category_slug, CATEGORY_DESCRIPTIONS)
     if not category:
         raise HTTPException(404)
     active = Auction.status.in_(["upcoming", "live"])
@@ -861,7 +865,7 @@ def category_page(request: Request, category_slug: str, page: int = 1, db: Sessi
 
 @app.get("/region/{region_slug}", response_class=HTMLResponse)
 def region_page(request: Request, region_slug: str, page: int = 1, db: Session = Depends(get_db)):
-    region = _resolve_distinct_slug(db, Auction.region, region_slug)
+    region = _resolve_distinct_slug(db, Auction.region, region_slug, REGION_DESCRIPTIONS)
     if not region:
         raise HTTPException(404)
     active = Auction.status.in_(["upcoming", "live"])
@@ -2482,5 +2486,7 @@ def ads_txt():
 @app.exception_handler(404)
 def not_found(request: Request, _exc):
     return templates.TemplateResponse(request, "404.html", _base_context(
-        request, page_title=f"Page introuvable — {settings.site_name}"
+        request, page_title=f"Page introuvable — {settings.site_name}", noindex=True,
+        missing_brocante=request.url.path.startswith("/brocantes/"),
+        missing_auction=request.url.path.startswith("/encheres/"),
     ), status_code=404)

@@ -440,6 +440,7 @@ def html_cards_connector(source: dict) -> list[AuctionPayload]:
         raise ValueError("Le connecteur HTML exige 'url', 'item_selector' et 'fields'.")
     max_pages = min(int(source.get("max_pages", 1)), get_settings().max_pages_per_source)
     payloads: list[AuctionPayload] = []
+    seen_urls: dict[str, AuctionPayload] = {}
     empty_pattern = as_string(source.get("empty_calendar_regex"))
     empty_confirmed = False
     with RespectfulHttpClient(source) as client:
@@ -467,6 +468,10 @@ def html_cards_connector(source: dict) -> list[AuctionPayload]:
                 if exclude_pattern and re.search(exclude_pattern, card_text, flags=re.IGNORECASE):
                     continue
                 item = {name: _extract_field(card, spec, str(response.url)) for name, spec in fields.items()}
+                if source.get("strict_cards") and not all(item.get(k) for k in ("title", "start_at", "source_url")):
+                    raise ValueError("Fiche de vente incomplète : structure à vérifier.")
+                if "city" in item and source.get("city_aliases"):
+                    item["city"] = source["city_aliases"].get(item["city"], item["city"])
                 exclude_title_pattern = as_string(source.get("exclude_title_regex"))
                 if exclude_title_pattern and re.search(
                     exclude_title_pattern, item.get("title", ""), flags=re.IGNORECASE
@@ -483,8 +488,19 @@ def html_cards_connector(source: dict) -> list[AuctionPayload]:
                     payload = _payload_from_mapping(
                         variant, source, {name: name for name in variant}, str(response.url)
                     )
-                    if payload:
-                        payloads.append(payload)
+                    if not payload:
+                        if source.get("strict_cards"):
+                            raise ValueError("Fiche de vente illisible : structure à vérifier.")
+                        continue
+                    # Certaines sources répètent la dernière page au-delà du calendrier.
+                    if source.get("deduplicate_pages"):
+                        previous = seen_urls.get(payload.source_url)
+                        if previous is not None:
+                            if previous != payload:
+                                raise ValueError("Deux fiches différentes partagent la même URL.")
+                            continue
+                        seen_urls[payload.source_url] = payload
+                    payloads.append(payload)
     if not payloads and empty_pattern and not empty_confirmed:
         raise ValueError("Calendrier vide non confirmé par la source : structure à vérifier.")
     return payloads

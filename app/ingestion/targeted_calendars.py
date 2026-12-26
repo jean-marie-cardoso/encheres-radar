@@ -104,5 +104,20 @@ def arras_judicial_calendar(source):
                 date_role="start", end_is_estimated=True, auction_type="physical",
                 external_id=url, dedup_hint=url, source_url=url))
     if not dated_entries:
+        # À vide, le barreau laisse uniquement l'introduction avant la FAQ.
+        rows = soup.select(".et_pb_row")
+        if (len(rows) == 5
+                and rows[0].get_text(" ", strip=True) == "Les Adjudications / Ventes aux enchères"
+                and rows[1].get_text(" ", strip=True) == (
+                    "Les ventes à Arras Vous trouverez ci-dessous la liste des biens faisant "
+                    "actuellement l’objet de ventes sur adjudications."
+                )
+                and rows[2].get_text(" ", strip=True).replace("\xa0", " ").startswith("Qu’est-ce que c’est ?")
+                and rows[3].get_text(" ", strip=True).startswith("Faut-il un avocat pour cette procédure ?")
+                and rows[4].get_text(" ", strip=True).startswith("POUR PLUS D’INFORMATIONS, CONSULTEZ VOTRE AVOCAT.")
+                and len(soup.select(".et_pb_row h3")) == 1
+                and not soup.select_one('a[href*=".pdf" i]')
+                and not re.search(r"\b20\d{2}\b", " ".join(row.get_text(" ", strip=True) for row in rows))):
+            return []
         raise ValueError("Dates du calendrier judiciaire d’Arras introuvables : structure à vérifier.")
     return result

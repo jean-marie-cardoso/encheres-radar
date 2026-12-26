@@ -190,6 +190,7 @@
     "rights_basis": "public_metadata",
     "commercial_use_status": "unknown",
     "url": "https://www.ivoire-france.com/fr/acheter/196-prochaines_ventes/?r={page}",
+    "deduplicate_pages": true,
     "item_selector": ".auctionitem",
     "exclude_title_regex": "expertise",
     "max_pages": 3,
@@ -450,8 +451,10 @@
     "enabled": true,
     "rights_basis": "public_metadata",
     "commercial_use_status": "unknown",
-    "url": "https://www.arqana.com/web/vente/catalogues_resultats.php",
-    "item_selector": ".bloc_vente",
+    "url": "https://www.arqana.com/fr/ventes-et-resultats/ventes-a-venir",
+    "item_selector": ".border-block-stroke:has([class~='i-arqana:calendar'], a[href^='/fr/ventes/'])",
+    "strict_cards": true,
+    "city_aliases": {"Saint Cloud": "Saint-Cloud", "Online": ""},
     "date_expansion": "french_range",
     "max_pages": 1,
     "complete_snapshot": true,
@@ -467,18 +470,17 @@
     },
     "fields": {
       "external_id": {
-        "attr": "id"
+        "selector": "a[href^='/fr/ventes/']",
+        "attr": "href",
+        "regex": "/fr/ventes/([^/?#]+)"
       },
-      "title": ".infos_vente h2",
-      "start_at": ".description_infos_vente",
-      "city": {
-        "selector": ".description_infos_vente",
-        "regex": "\\b(Deauville|Saint-Cloud|Auteuil)\\b"
-      },
-      "auction_type": ".infos_vente h2",
+      "title": "p.uppercase",
+      "start_at": "[class~='i-arqana:calendar'] + span",
+      "city": "[class~='i-arqana:map-pin'] + span",
+      "auction_type": "p.uppercase",
       "source_url": {
-        "attr": "id",
-        "prefix": "#",
+        "selector": "a[href^='/fr/ventes/']",
+        "attr": "href",
         "absolute_url": true
       }
     },

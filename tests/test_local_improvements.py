@@ -280,3 +280,26 @@ def test_auction_landing_indexing_matches_active_inventory(local_site, count, pa
     assert expected + '?sort=' not in sitemap
     if not path.startswith('/ville/'):
         assert (f'<loc>http://testserver/observatoire{path}</loc>' in sitemap) == (count >= 3)
+
+
+def test_empty_editorial_pages_survive_purge_and_unknown_paths_stay_missing(local_site):
+    client, _ = local_site
+    guide = client.get("/guides/vente-judiciaire-ou-volontaire")
+    assert 'href="/categorie/ventes-judiciaires"' in guide.text
+    sitemap = client.get("/sitemap.xml").text
+    for route in ["/categorie/ventes-judiciaires", "/region/normandie"]:
+        response = client.get(route)
+        assert response.status_code == 200
+        assert "Aucune vente référencée" in response.text
+        soup = BeautifulSoup(response.text, "html.parser")
+        assert "noindex" in soup.select_one('meta[name=robots]')["content"]
+        assert soup.select_one("link[rel=canonical]")["href"] == "http://testserver" + route
+        assert route + "</loc>" not in sitemap
+        assert client.get(route + "?page=2").status_code == 404
+    for route in ["/categorie/inconnue", "/region/inconnue", "/encheres/10080/ancienne",
+                  "/brocantes/3815/ancienne"]:
+        response = client.get(route, follow_redirects=False)
+        assert response.status_code == 404
+        soup = BeautifulSoup(response.text, "html.parser")
+        assert "noindex" in soup.select_one('meta[name=robots]')["content"]
+        assert soup.select_one(".not-found a")["href"] == ("/brocantes" if route.startswith("/brocantes/") else "/")

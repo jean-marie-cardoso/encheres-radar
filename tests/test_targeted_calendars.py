@@ -97,3 +97,67 @@ def test_arras_does_not_mistake_broken_calendar_for_finished_sales(monkeypatch, 
     source = mock_page(monkeypatch, html, "https://example.fr/")
     with pytest.raises(ValueError, match="structure à vérifier"):
         calendars.arras_judicial_calendar(source)
+
+
+def test_arras_empty_layout_requires_intact_intro_and_no_notice(monkeypatch):
+    empty = """<div class="et_pb_row"><h1>Les Adjudications / Ventes aux enchères</h1></div>
+    <div class="et_pb_row"><h2>Les ventes à Arras</h2>
+    <p>Vous trouverez ci-dessous la liste des biens faisant actuellement l’objet de ventes sur adjudications.</p></div>
+    <div class="et_pb_row"><h2>Qu’est-ce que c’est ?</h2></div>
+    <div class="et_pb_row">Faut-il un avocat pour cette procédure ?</div>
+    <div class="et_pb_row"><h3>POUR PLUS D’INFORMATIONS, CONSULTEZ VOTRE AVOCAT.</h3></div>"""
+    url = "https://avocatsarras.com/adjudications/"
+    assert calendars.arras_judicial_calendar(mock_page(monkeypatch, empty, url)) == []
+    for html in (empty + '<a href="/avis.PDF?v=2">Avis</a>',
+                 empty.replace("Qu’est-ce que c’est ?", "Maintenance"),
+                 empty + '<div class="et_pb_row">Adjudication le 12 janvier 2030</div>'):
+        with pytest.raises(ValueError):
+            calendars.arras_judicial_calendar(mock_page(monkeypatch, html, url))
+
+
+def calendar_config(key):
+    import json
+    from pathlib import Path
+    config = Path(__file__).resolve().parents[1] / "config" / "sources.json"
+    return next(s for s in json.loads(config.read_text(encoding="utf-8")) if s["key"] == key)
+
+
+def test_arqana_current_cards_dates_and_official_link(monkeypatch):
+    from app.ingestion.connectors import html_cards_connector, RespectfulHttpClient
+
+    source = calendar_config("arqana-public-calendar")
+    html = """<div class="border-block-stroke">
+      <span class="iconify i-arqana:map-pin"></span><span>Saint Cloud</span>
+      <p class="uppercase">Vente d’été</p>
+      <span class="iconify i-arqana:calendar"></span><span>Du 29 juin au 1er juillet 2030</span>
+      <a href="https://example.test/">Inscriptions</a>
+      <a href="/fr/ventes/abcd?tab=overview">Présentation</a></div>"""
+    monkeypatch.setattr(RespectfulHttpClient, "get", lambda self, url: SimpleNamespace(text=html, url=url))
+    sale, = html_cards_connector(source)
+    assert sale.city == "Saint-Cloud" and sale.external_id == "abcd"
+    assert sale.source_url == "https://www.arqana.com/fr/ventes/abcd?tab=overview"
+    assert to_paris(sale.start_at).date().isoformat() == "2030-06-29"
+    assert to_paris(sale.end_at).date().isoformat() == "2030-07-01"
+    html = html.replace("Saint Cloud", "Online").replace("Vente d’été", "Vente Online")
+    sale, = html_cards_connector(source)
+    assert sale.auction_type == "online" and not sale.city
+    html = html.replace("/fr/ventes/", "/autre/")
+    with pytest.raises(ValueError, match="incomplète"):
+        html_cards_connector(source)
+
+
+def test_ivoire_repeated_page_preserves_distinct_sales(monkeypatch):
+    from app.ingestion.connectors import html_cards_connector, RespectfulHttpClient
+
+    source = calendar_config("ivoire-france-public-calendar")
+    card = """<div class="auctionitem"><div class="txt"><a href="/auction-1">Voir</a>
+      <h3>Mobilier</h3><span class="date">16 février 2030</span>
+      <span class="mainplace">Nantes</span></div></div>"""
+    pages = [card, card.replace("auction-1", "auction-2")]
+    pages.append(pages[-1])
+    monkeypatch.setattr(RespectfulHttpClient, "get",
+                        lambda self, url: SimpleNamespace(text=pages[int(url[-1])-1], url=url))
+    assert [s.external_id for s in html_cards_connector(source)] == ["/auction-1", "/auction-2"]
+    pages[-1] = pages[-1].replace("16 février", "18 février")
+    with pytest.raises(ValueError, match="même URL"):
+        html_cards_connector(source)

@@ -1,2 +1,19 @@
 {% extends "base.html" %}
-{% block content %}<section class="not-found"><div class="container"><span class="eyebrow">Erreur 404</span><h1>Cette page n’existe pas ou plus</h1><p>La vente a peut-être été retirée ou archivée.</p><a class="button button-primary" href="/">Revenir au moteur de recherche</a></div></section>{% endblock %}
+{% block content %}
+<section class="not-found"><div class="container">
+  <span class="eyebrow">Erreur 404</span>
+  {% if missing_brocante %}
+    <h1>Cette brocante est introuvable</h1>
+    <p>La date est peut-être passée ou l’annonce a été retirée.</p>
+    <a class="button button-primary" href="/brocantes">Voir les prochaines brocantes</a>
+  {% elif missing_auction %}
+    <h1>Cette vente est introuvable</h1>
+    <p>La vente est peut-être terminée ou l’annonce a été retirée.</p>
+    <a class="button button-primary" href="/">Voir les prochaines ventes</a>
+    <a class="button button-secondary" href="/villes">Chercher par ville</a>
+  {% else %}
+    <h1>Cette page est introuvable</h1>
+    <a class="button button-primary" href="/">Revenir au moteur de recherche</a>
+  {% endif %}
+</div></section>
+{% endblock %}
